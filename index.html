@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluent in R</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool: calm, clear, encouraging, no fuss
+   IDEA a pocket phrasebook plus flashcard deck for the R "language", in R's own blue
+   PICTURE the live tool itself: today's session timer and the 8x6 progress grid filling up
+   COLOUR R blue header field, white (night navy) ground, coral accent for "now", pale blue tints
+   TYPE Space Grotesk for titles, Atkinson Hyperlegible for reading, JetBrains Mono for code
+   LAYOUT laptop: blue band with title and stats, tabs, two columns; phone: stacked title, tool, grid */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1322);--ink:light-dark(#0f1b2d,#e8eef8);--mut:light-dark(#4a5a70,#a3b3ca);--head:light-dark(#1f63c6,#13336a);--blue:light-dark(#1f63c6,#6aa6ff);--tint:light-dark(#eaf1fc,#14223a);--line:light-dark(#d3deef,#26385a);--card:light-dark(#ffffff,#101c31);--coral:light-dark(#e8452a,#ff7a5e);--ok:light-dark(#127a42,#55d494);--bad:light-dark(#c2311a,#ff8c75)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;font-variant-ligatures:none}
+h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+code,pre,.mono,textarea.code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:15px}
+code{overflow-wrap:anywhere}
+a{color:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--head);color:#fff}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;padding-top:24px;padding-bottom:16px}
+.top h1{font-size:clamp(32px,5vw,48px)}
+.top p{margin:6px 0 0;opacity:.9;max-width:52ch}
+.home{display:inline-block;color:#fff;font-weight:700;font-size:15px;margin-bottom:8px;opacity:.9}
+.home::before{content:'\2190  '}
+.stats{display:flex;gap:28px;flex-wrap:wrap}
+.stat b{display:block;font:700 30px/1 "Space Grotesk",sans-serif;white-space:nowrap}
+.stat span{font-size:14px;opacity:.88}
+.navbar{position:sticky;top:0;z-index:20;background:var(--head);box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.navrow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.sw{flex:none;padding:6px 0}
+.sw[hidden]{display:none}
+.sw select{width:auto;max-width:13em;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35);padding:8px 10px;font-weight:700;min-height:40px}
+.sw option{color:#111;background:#fff}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:0;scrollbar-width:none}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:700;opacity:.85}
+nav a:hover{opacity:1;background:rgba(255,255,255,.1)}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+nav a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,.cell:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+main{padding:28px 0 56px}
+section.view{display:none}
+section.view.on{display:block}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;margin-bottom:20px}
+.intro[hidden]{display:none}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.tinted{background:var(--tint);border-color:transparent}
+h2{font-size:clamp(26px,3.4vw,34px)}
+h3{font-size:21px}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.tag{display:inline-block;font-size:14px;font-weight:700;color:var(--blue);background:var(--tint);padding:3px 10px;border-radius:99px;white-space:nowrap}
+button,.btn{font:700 16px "Atkinson Hyperlegible",sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}
+button.pri{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0b1322)}
+button.coral{background:var(--coral);border-color:var(--coral);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,textarea,select{font:16px "Atkinson Hyperlegible",sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:84px;resize:vertical}
+label{font-weight:700;font-size:15px;display:block;margin:12px 0 6px}
+.clock{font:700 clamp(56px,9vw,88px)/1 "Space Grotesk",sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--blue)}
+.steps{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}
+.steps li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 14px;border-radius:12px;border:1px solid var(--line)}
+.steps li.now{border:2px solid var(--coral);background:color-mix(in srgb,var(--coral) 7%,var(--card))}
+.steps li.done{opacity:.6}
+.steps li.done .t{text-decoration:line-through}
+.steps .num{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--tint);color:var(--blue)}
+.steps li.done .num{background:var(--ok);color:#fff}
+.steps .t{font-weight:700}
+.steps .d{font-size:15px;color:var(--mut)}
+.steps .m{font-weight:700;white-space:nowrap;color:var(--mut);font-size:15px}
+.pgrid{display:grid;gap:6px;margin-top:14px}
+.prow{display:grid;grid-template-columns:10.5em repeat(6,minmax(0,1fr));gap:6px;align-items:center}
+.prow .lbl{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell{height:34px;border-radius:7px;background:var(--tint);border:1.5px solid transparent;cursor:pointer;display:grid;place-items:center;font-size:12px;color:var(--mut);padding:0;min-height:0}
+.cell.done{background:var(--blue);color:light-dark(#fff,#0b1322)}
+.cell.cur{border-color:var(--coral);border-width:2.5px}
+.cell.rev{font-weight:700}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:12px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.bar{height:10px;background:var(--tint);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.flash{max-width:760px;margin:0 auto}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,4vw,36px);box-shadow:0 2px 0 var(--line),0 14px 0 -6px var(--tint)}
+.fcard .q{font:700 clamp(22px,3vw,28px)/1.25 "Space Grotesk",sans-serif;margin:12px 0 18px}
+.ans{margin-top:18px;padding:18px;border-radius:14px;background:var(--tint)}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto}
+.ans pre{font-size:16px;font-weight:600}
+.grades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px}
+.grades button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px}
+.grades small{font-weight:400;color:var(--mut);font-size:13px}
+.grades .pri small{color:inherit;opacity:.9}
+.match{font-weight:700;font-size:15px;margin-top:8px}
+.ok{color:var(--ok)}.badc{color:var(--bad)}
+.opts{display:grid;gap:8px;margin-top:16px}
+.opts button{text-align:left;font-weight:400;font-family:"JetBrains Mono",monospace;font-size:15px}
+.opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.opts button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.pz{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}
+.pz li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:6px 8px 6px 12px;background:var(--card)}
+.pz li.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--card))}
+.pz li.wrong{border-color:var(--bad)}
+.pz pre{font-size:15px}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.key{min-width:44px;font-size:17px}
+.langin{font-size:18px}
+.ans pre.langans{font-family:"Atkinson Hyperlegible",sans-serif;font-size:21px}
+.say{min-height:40px}
+.hello{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;padding:8px 0 4px}
+.hello h2{font-size:clamp(30px,4.2vw,44px)}
+.lead2{font-size:19px;color:var(--mut);max-width:46ch;margin:12px 0 22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+.btn.big{background:var(--coral);border-color:var(--coral);color:#fff;font-size:18px;padding:14px 24px;border-radius:12px}
+.dayplan{background:var(--tint);border-radius:18px;padding:22px}
+.dbar{display:flex;height:22px;border-radius:99px;overflow:hidden;margin:12px 0 14px;gap:2px}
+.dbar i{display:block;height:100%}
+.dlist{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.dlist li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:16px}
+.dlist li i{width:14px;height:14px;border-radius:4px}
+.dlist li b{white-space:nowrap;color:var(--mut);font-weight:700;font-size:15px}
+.setup{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.setup li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:12px}
+.setup li.ok{background:color-mix(in srgb,var(--ok) 8%,var(--card));border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+.setup input{width:22px;height:22px;margin:3px 0 0}
+.setup b{display:block}
+.setup p{margin:4px 0 0;font-size:15px;color:var(--mut)}
+.cmd{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.cmd code{background:var(--tint);padding:6px 10px;border-radius:8px}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.tabs a{display:block;padding:12px 14px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink)}
+.tabs a:hover{border-color:var(--blue)}
+.tabs b{display:block;color:var(--blue)}
+.tabs span{font-size:15px;color:var(--mut)}
+.faq details{border-bottom:1px solid var(--line);padding:10px 0}
+.faq summary{cursor:pointer;font-weight:700}
+.faq p{margin:8px 0 0;font-size:16px}
+.filebtn{font-weight:700}
+#fsBtns button.on{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0b1322)}
+.nowbtn{display:inline-flex;margin-top:8px;font-size:15px;min-height:40px;padding:8px 14px;text-decoration:none;border-radius:10px;background:var(--blue);color:light-dark(#fff,#0b1322);font-weight:700}
+.steps a.go{font-size:15px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;display:flex;gap:14px;align-items:center;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px)}
+.toast[hidden]{display:none}
+.toast button{background:transparent;color:var(--bg);border-color:var(--bg);min-height:36px;padding:4px 12px}
+.ansrow{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+@media(max-width:820px){.hello{grid-template-columns:minmax(0,1fr)}.tabs{grid-template-columns:minmax(0,1fr)}}
+main.wrap{padding-top:28px}
+.top{padding-top:16px;padding-bottom:12px;gap:10px 28px}
+.top h1{font-size:clamp(28px,3.6vw,38px)}
+.top p{margin-top:4px;font-size:16px}
+.stat b{font-size:26px}
+nav .sep{flex:1}
+nav a.sec{font-weight:400;opacity:.8}
+nav a.sec.on{font-weight:700;opacity:1}
+.more{display:none}
+.moremenu{position:fixed;z-index:40;right:10px;bottom:76px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);display:grid;min-width:12em;overflow:hidden}
+.moremenu[hidden]{display:none}
+.moremenu a{padding:14px 18px;text-decoration:none;color:var(--ink);font-weight:700;border-bottom:1px solid var(--line)}
+.sbar{background:var(--card);border-bottom:1px solid var(--line)}
+.sbar[hidden]{display:none}
+.sbrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding-top:8px;padding-bottom:8px}
+.sinfo{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.snum{font-size:14px;color:var(--mut);white-space:nowrap}
+.sinfo b{font-size:17px}
+.sgo{font-size:14px;font-weight:700;color:var(--coral)}
+.sgo[hidden]{display:none}
+.sctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sclock{font:700 22px/1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums;color:var(--blue);min-width:3.2em}
+.sclock[hidden]{display:none}
+.sb{min-height:40px;padding:6px 14px;font-size:15px}
+.sb[hidden]{display:none}
+.sbp{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0b1322)}
+.sbc{background:var(--coral);border-color:var(--coral);color:#fff}
+.ghost{border-color:transparent;background:transparent;color:var(--mut);font-weight:400}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.dots i{width:28px;height:8px;border-radius:99px;background:var(--tint)}
+.dots i.d{background:var(--blue)}
+.dots i.n{background:var(--coral)}
+.exdata summary{cursor:pointer;font-weight:700}
+.exdata pre{font-size:14px;margin:0}
+.lcode{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;background:var(--tint);border-radius:14px;padding:16px 18px;margin:4px 0 14px}
+.lcode pre{font-size:clamp(17px,2.2vw,22px);font-weight:600}
+.readas{font-size:18px;margin:0 0 14px}
+.readas b{color:var(--mut);font-weight:700;font-size:15px;margin-right:6px}
+.parts{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:16px}
+.parts td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.parts td:first-child{font-family:"JetBrains Mono",monospace;font-weight:600;white-space:nowrap;width:1%;color:var(--blue)}
+.exh{font-weight:700;font-size:15px;color:var(--mut);margin:0 0 6px}
+.expre{background:light-dark(#0f1b2d,#060b14);color:#e8eef8;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.45;overflow-x:auto;white-space:pre;margin:0}
+.expre .o{color:#9fd3ff}
+.eximg{display:block;max-width:100%;height:auto;border-radius:10px;border:1px solid var(--line);margin-top:10px;background:#fff}
+.lacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.wl{display:grid;gap:6px;margin-top:12px}
+.wl details{border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.wl summary{cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 14px;list-style:none}
+.wl summary::-webkit-details-marker{display:none}
+.wl summary code{font-size:15px;font-weight:600}
+.wl summary .m{display:block;font-size:14px;color:var(--mut)}
+.wl .st{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;white-space:nowrap;background:var(--tint);color:var(--mut)}
+.wl .st.lr{background:color-mix(in srgb,var(--ok) 15%,var(--card));color:var(--ok)}
+.wl .body{padding:4px 14px 14px}
+@media(max-width:700px){
+ .navrow{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--head);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -2px 10px rgba(0,0,0,.15)}
+ nav{width:100%;justify-content:space-between;gap:2px;overflow:visible}
+ nav a,nav .more{flex:1;text-align:center;justify-content:center;border-radius:10px;padding:10px 4px;font-size:14px;min-height:48px;display:flex;align-items:center}
+ nav a.on{background:rgba(255,255,255,.2);color:#fff}
+ nav a.sec,nav .sep{display:none}
+ .more{background:transparent;border:0;color:#fff;font:700 14px "Atkinson Hyperlegible",sans-serif}
+ body{padding-bottom:84px}
+ .top p{display:none}
+ .stats{gap:14px}.stat b{font-size:20px}
+ .sbrow{padding-top:6px;padding-bottom:6px}
+ .sinfo b{font-size:15px}
+ .sb{padding:6px 10px;font-size:14px}
+ .ghost{display:none}
+ .parts td:first-child{white-space:normal}
+}
+.codebox{background:var(--tint);border-radius:12px;padding:14px 16px;margin-top:12px}
+.weeks{display:grid;gap:14px}
+.week{display:grid;grid-template-columns:72px minmax(0,1fr);gap:18px;padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.week.cur{border:2px solid var(--coral)}
+.wn{font:700 52px/1 "Space Grotesk",sans-serif;color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips code{background:var(--tint);padding:2px 8px;border-radius:6px;font-size:14px}
+.kv{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 12px;margin-top:10px;font-size:16px}
+.kv dt{font-weight:700;color:var(--mut)}
+.kv dd{margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}
+th{font-size:15px;color:var(--mut)}
+td:first-child{font-weight:700}
+.logs{display:grid;gap:10px;margin-top:14px}
+.entry{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+.entry .when{font-size:13px;color:var(--mut)}
+.x{min-height:36px;padding:4px 12px;font-size:14px}
+.empty{padding:28px;text-align:center;color:var(--mut);border:1.5px dashed var(--line);border-radius:14px}
+footer{border-top:1px solid var(--line);padding:22px 0 30px;font-size:14px;color:var(--mut)}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.sw{display:none}.top p{font-size:15px}}
+@media(max-width:600px){.top{padding-top:20px}.stats{gap:18px}.stat b{font-size:24px}.prow{grid-template-columns:3.2em repeat(6,minmax(0,1fr))}.prow .full{display:none}.week{grid-template-columns:minmax(0,1fr);gap:6px}.wn{font-size:36px}.grades{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:18px}table{font-size:14px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;font-weight:700;color:var(--mut)}}
+@media(prefers-reduced-motion:no-preference){.fcard.fresh{animation:in .25s ease-out}@keyframes in{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div>
+      <h1>Fluent in R</h1>
+      <p>Learn R like a language: a little new code each day, practised until it sticks.</p>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div class="stat"><b id="sWeek">Week 1</b><span id="sDay">Day 1 of 6</span></div>
+      <div class="stat"><b id="sNew">0</b><span>new to learn</span></div>
+      <div class="stat"><b id="sDue">0</b><span>cards to review</span></div>
+      <b id="sSess" hidden>0</b>
+    </div>
+  </div>
+</header>
+<div class="navbar" id="navbar"><div class="wrap navrow">
+  <nav id="nav" aria-label="Sections">
+    <a href="#today">Today</a><a href="#learn">Learn</a><a href="#cards">Flashcards</a><a href="#practice">Practice</a><span class="sep" aria-hidden="true"></span><a href="#course" class="sec">Plan</a><a href="#log" class="sec">Log</a><a href="#start" class="sec" id="helpTab">Help</a><button type="button" id="moreB" class="more" aria-expanded="false" aria-controls="moreM">More</button>
+  </nav>
+  <label class="sw" hidden><span class="vh">Switch course</span><select id="sw" aria-label="Switch course"></select></label>
+</div>
+<div class="moremenu" id="moreM" hidden><a href="#course">Plan</a><a href="#log">Log</a><a href="#start">Help</a><a href="#why">Why it works</a></div>
+<div class="sbar" id="sbar"><div class="wrap sbrow">
+  <div class="sinfo"><span class="snum" id="sNum">Step 1 of 5</span> <b id="clockLbl">Learn new code</b> <a href="#learn" id="sGo" class="sgo" hidden>Back to this step</a></div>
+  <div class="sctl"><span class="sclock" id="clock">10:00</span><button id="bStart" class="sb sbp">Start</button><button id="bSkip" class="sb">Done, next step</button><button id="bFinish2" class="sb sbc" hidden>Finish today</button><button id="bReset" class="sb ghost" title="Start today's steps over">Reset</button></div>
+</div></div>
+</div>
+
+<main class="wrap">
+  <section class="view" id="v-start">
+    <div class="hello">
+      <div>
+        <h2>Welcome. Here's how this works.</h2>
+        <p class="lead2">One hour a day, six days a week, for 8 weeks. Each day you meet a little new code, lock it in with flashcards, read, practise, and test yourself. Press Start in the bar at the top and the app walks you through every step.</p>
+        <div class="row"><a class="btn big" href="#today">Go to today's session</a><a href="#why">The research behind this</a></div>
+      </div>
+      <div class="dayplan" aria-label="Your daily hour">
+        <h3>Your daily hour</h3>
+        <div class="dbar" id="dbar"></div>
+        <ol class="dlist" id="dlist"></ol>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:28px">
+      <div class="panel">
+        <h3>Set up once (about 20 minutes)</h3>
+        <p class="mut small" style="margin:4px 0 12px">Tick each step when it's done. Your ticks are saved.</p>
+        <ol class="setup" id="setup"></ol>
+      </div>
+      <div class="panel">
+        <h3>What each tab is for</h3>
+        <div class="tabs" id="tabsHelp"></div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:20px">
+      <div class="panel">
+        <h3>Common questions</h3>
+        <div class="faq" id="faq"></div>
+      </div>
+      <div class="panel" id="settings">
+        <h3>Settings</h3>
+        <label>Text size</label>
+        <div class="row" role="group" aria-label="Text size" id="fsBtns">
+          <button data-fs="0.9">Smaller</button><button data-fs="1">Normal</button><button data-fs="1.15">Larger</button><button data-fs="1.3">Largest</button>
+        </div>
+        <label style="margin-top:18px">Your progress</label>
+        <p class="small mut" style="margin:0 0 10px">Progress is saved in this browser on this computer. Back it up now and then, or to move to another computer.</p>
+        <div class="row">
+          <button class="pri" id="bkSave">Back up progress</button>
+          <label class="btn filebtn" for="bkLoad">Restore from a backup</label><input type="file" id="bkLoad" accept=".json,application/json" class="vh">
+        </div>
+        <p class="small" id="bkMsg" role="status" style="margin:8px 0 0"></p>
+        <label style="margin-top:18px">Start over</label>
+        <div class="row"><button id="wipe">Erase all progress</button><span class="small mut" id="wipeMsg"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-today">
+    <div class="panel tinted intro" id="introP" hidden>
+      <div><h3>New here? Three steps</h3>
+      <ol class="small" style="margin:8px 0 0;padding-left:20px"><li>Skim <a href="#why">Why it works</a> for setup (2 minutes).</li><li>Press <b>Start</b> below and follow the six steps; each one links to the tab you need.</li><li>Press <b>Finish today's session</b> to tick off the day. Come back tomorrow.</li></ol></div>
+      <button class="x" id="introX">Got it</button>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <div class="row" style="justify-content:space-between">
+          <span class="tag" id="tWhere">Week 1 · Day 1</span>
+          <span class="mut small">60-minute session</span>
+        </div>
+        <h2 id="tTitle" style="margin-top:12px">First words</h2>
+        <p class="mut" id="tFocus" style="margin:6px 0 14px"></p>
+        <p class="small mut" style="margin:0 0 4px">Press <b>Start</b> in the bar above. It times each step and takes you to the right tab; press <b>Done, next step</b> to move on.</p>
+        <ol class="steps" id="steps"></ol>
+        <div class="row" style="margin-top:18px">
+          <button class="coral" id="bFinish">Finish today's session</button>
+          <span class="mut small">Ticks off the day and moves you on. Short on time? Learn and Flashcards alone still count.</span>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <h3>Your 8 weeks</h3>
+          <p class="mut small" style="margin:4px 0 0">Click any square to tick or untick a day. Day 5 is mixed review; day 6 is the mini-project.</p>
+          <div class="pgrid" id="pgrid"></div>
+          <div class="legend"><span><i style="background:var(--blue)"></i>Done</span><span><i style="background:var(--tint);outline:2.5px solid var(--coral);outline-offset:-2.5px"></i>Today</span><span><i style="background:var(--tint)"></i>To do</span></div>
+          <div class="bar" aria-hidden="true"><i id="pbar" style="width:0%"></i></div>
+          <p class="small mut" id="ptext" style="margin:6px 0 0"></p>
+        </div>
+        <div class="panel tinted" style="margin-top:16px">
+          <h3>This week's new code</h3>
+          <div class="chips" id="tVocab"></div>
+          <div class="row" style="margin-top:14px"><a class="btn" href="#learn">Learn today's code</a><a class="btn" href="#cards">Flashcards</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-learn">
+    <div class="flash">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <h2>Learn</h2>
+        <span class="mut" id="lCount"></span>
+      </div>
+      <p class="mut" style="margin:0 0 14px">Meet each new piece of code before you drill it: what it means, its parts, and a real example. Then recall it once from memory. Flashcards take it from there.</p>
+      <div class="dots" id="lDots" aria-hidden="true"></div>
+      <details class="panel tinted exdata">
+        <summary>The example data (paste this into RStudio first)</summary>
+        <p class="small mut" style="margin:8px 0">Every example below uses these small tables, so you can run them yourself and get the same output.</p>
+        <div class="ansrow"><pre id="setupCode"></pre><button class="x copy" id="setupCopy">Copy</button></div>
+      </details>
+      <div id="learnBox" style="margin-top:16px"></div>
+      <label class="row small" style="margin:14px 0 0;font-weight:400"><input type="checkbox" id="cAll" style="width:auto"> Let me learn ahead into later weeks</label>
+    </div>
+    <div class="flash" style="margin-top:36px">
+      <h2 style="font-size:26px">Word list</h2>
+      <p class="mut small" style="margin:4px 0 12px">Everything in the course, with meanings and examples. Search it any time.</p>
+      <div class="row"><input id="wlQ" type="search" placeholder="Search, e.g. filter, missing, join" style="flex:1;min-width:12em"><select id="wlW" style="width:auto"></select></div>
+      <div id="wl" class="wl"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-cards">
+    <div class="flash">
+      <div class="row" style="justify-content:space-between;margin-bottom:16px">
+        <h2>Flashcards</h2>
+        <span class="mut" id="cCount"></span>
+      </div>
+      <div id="cardBox"></div>
+
+      <details class="panel" style="margin-top:20px">
+        <summary style="cursor:pointer;font-weight:700">Add your own card</summary>
+        <p class="small mut">Turn anything new from your exit ticket into a card. Write the prompt as a task, and the answer as working code.</p>
+        <label for="nQ">Prompt</label><input id="nQ" placeholder="e.g. Keep rows where score is missing">
+        <label for="nA">Answer (code)</label><textarea id="nA" class="code" placeholder="df |> filter(is.na(score))"></textarea>
+        <div class="row" style="margin-top:12px"><button class="pri" id="nAdd">Add card</button><span class="small mut" id="nMsg"></span></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="view" id="v-practice">
+    <div class="flash">
+      <div class="row" style="justify-content:space-between;margin-bottom:6px">
+        <h2>Mixed practice</h2>
+        <span class="mut" id="pScore"></span>
+      </div>
+      <div class="row" role="tablist" style="margin:4px 0 14px"><button id="mQuiz" class="pri" role="tab" aria-selected="true" data-ui="mQuiz">Predict the output</button><button id="mPz" role="tab" aria-selected="false" data-ui="mPz">Code puzzles</button></div>
+      <p class="mut" id="pIntro" style="margin:0 0 16px">Up to ten questions shuffled across every week you've reached. Predict before you look: mixing topics feels harder, and that's why it sticks.</p>
+      <div id="qBox"></div>
+      <div id="pzBox" hidden></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-course">
+    <h2>Your 8-week plan</h2>
+    <div class="row" style="margin:-4px 0 14px"><button id="jumpWk">Jump to this week</button></div>
+    <p class="mut" style="max-width:70ch">Each week: read and run the input (type every example, no copy-paste), then build the output from a blank script. All readings are chapters of the free online book <a href="https://r4ds.hadley.nz/">R for Data Science, 2nd edition</a>.</p>
+    <div class="weeks" id="weeks"></div>
+  </section>
+
+  <section class="view" id="v-log">
+    <div class="grid2">
+      <div class="panel">
+        <h2 data-ui="errH">Error log</h2>
+        <p class="mut small" data-ui="errP">Every error is feedback. Write down the message, why it happened, and the fix. Patterns show up fast.</p>
+        <label for="eMsg" data-ui="eMsgL">Error message</label><input id="eMsg" class="mono" placeholder="could not find function &quot;filter&quot;">
+        <label for="eFix" data-ui="eFixL">Cause and fix</label><textarea id="eFix" placeholder="Forgot library(tidyverse) at the top of the script"></textarea>
+        <div class="row" style="margin-top:12px"><button class="pri" id="eAdd" data-ui="eAdd">Save error</button></div>
+        <div class="logs" id="eList"></div>
+      </div>
+      <div class="panel">
+        <h2>Learning log</h2>
+        <p class="mut small">Step 6 of each session: what you learned, in your own words, plus one thing that confused you.</p>
+        <label for="lTxt">Today I learned…</label><textarea id="lTxt"></textarea>
+        <div class="row" style="margin-top:12px"><button class="pri" id="lAdd">Save entry</button><button id="lCopy">Copy all logs</button><span class="small mut" id="lMsg"></span></div>
+        <div class="logs" id="lList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-why">
+    <h2>Why it works</h2>
+    <p class="mut" style="max-width:72ch">Reviewed against research published through 2025 (last checked November 2026). Learning a programming language draws on the same aptitudes as learning a natural language (<a href="https://www.nature.com/articles/s41598-020-60661-8">Prat et al., 2020</a>), and the strongest evidence still favours self-testing and spaced practice over rereading. That holds in real classrooms too, though effects there are smaller than in the lab (<a href="https://link.springer.com/10.1007/s10648-021-09595-9">Agarwal et al., 2021</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12189222/">Mawson &amp; Kang, 2025</a>).</p>
+    <div class="scroll panel" style="padding:8px 16px">
+      <table class="stack"><thead><tr><th>Principle</th><th>What research says</th><th>Where it lives here</th></tr></thead><tbody id="why"></tbody></table>
+    </div>
+    <div class="grid2" style="margin-top:20px">
+      <div class="panel tinted"><h3>What the course avoids</h3><p style="margin-bottom:0">Reading a book cover to cover, binge-watching video courses, and learning all of base R's grammar before doing anything useful. They feel productive but produce weak recall.</p></div>
+      <div class="panel tinted"><h3 data-ui="setupH">Where to type your code</h3><p style="margin-bottom:0">Install <a href="https://cran.r-project.org/">R</a> and <a href="https://posit.co/download/rstudio-desktop/">RStudio</a> or <a href="https://positron.posit.co/">Positron</a>, then run <code>install.packages("tidyverse")</code>. No install yet? <a href="https://webr.r-wasm.org/latest/">webR</a> runs R in a browser tab.</p></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">Progress, cards and logs are saved in this browser only. Back up from Help, Settings. Keyboard: T Today, L Learn, F Flashcards, P Practice, M Plan, G Log, H Help · Ctrl+Enter shows a card's answer · 1 to 4 grade it.</div></footer>
+
+<script>
+{
+const WEEKS=[
+ {t:'First words',read:[['Workflow: basics','https://r4ds.hadley.nz/workflow-basics.html'],['Scripts and projects','https://r4ds.hadley.nz/workflow-scripts.html'],['Getting help','https://r4ds.hadley.nz/workflow-help.html']],proj:'Use R as a calculator on your own monthly spending: one vector, then its total, mean and largest value.',can:'Run code, store values, ask R for help'},
+ {t:'First sentences',read:[['Data transformation','https://r4ds.hadley.nz/data-transform.html'],['Data import','https://r4ds.hadley.nz/data-import.html']],proj:'Load a CSV you care about and answer 5 questions with filter, select, mutate, arrange and summarise.',can:'Ask simple questions of a dataset'},
+ {t:'Grouping and logic',read:[['Data transformation: groups','https://r4ds.hadley.nz/data-transform.html'],['Logical vectors','https://r4ds.hadley.nz/logicals.html']],proj:'Write a "which group has the most, highest, lowest?" report on your dataset: 8 questions.',can:'Summarise by category and build conditions'},
+ {t:'Seeing data',read:[['Data visualization','https://r4ds.hadley.nz/data-visualize.html'],['Layers','https://r4ds.hadley.nz/layers.html'],['Communication','https://r4ds.hadley.nz/communication.html']],proj:'Recreate 3 charts you have seen in the news with your data or a TidyTuesday dataset.',can:'Make clean, labelled charts'},
+ {t:'Real-world mess',read:[['Data tidying','https://r4ds.hadley.nz/data-tidy.html'],['Strings','https://r4ds.hadley.nz/strings.html'],['Factors','https://r4ds.hadley.nz/factors.html'],['Dates and times','https://r4ds.hadley.nz/datetimes.html'],['Joins','https://r4ds.hadley.nz/joins.html']],proj:'Take a messy dataset (two files, wide format, text dates) and produce one tidy table.',can:'Clean and combine real data'},
+ {t:'Grammar lesson',read:[['A field guide to base R','https://r4ds.hadley.nz/base-R.html'],['Numbers','https://r4ds.hadley.nz/numbers.html']],proj:'Redo your week 2 project in base R only. Note what is easier and what is harder.',can:'Read "wild" R code from forums and older scripts'},
+ {t:'Writing your own',read:[['Functions','https://r4ds.hadley.nz/functions.html'],['Iteration','https://r4ds.hadley.nz/iteration.html']],proj:'Turn a repeated analysis into a function, then run it across 3 groups or files with map() or across().',can:'Automate repetitive work'},
+ {t:'Fluency project',read:[['Quarto','https://r4ds.hadley.nz/quarto.html']],proj:'A full Quarto report: import, clean, 3+ charts, written findings. Present it to someone or record yourself explaining it.',can:'Deliver a reproducible analysis end to end'}];
+
+const CARDS=[
+[1,'Store the number 42 in a variable called x','x <- 42','<- is assignment. Read it as "x gets 42".'],
+[1,'Make a vector of 3, 7 and 10','c(3, 7, 10)','c() means combine.'],
+[1,'Open the help page for mean()','?mean','Every help page ends with runnable examples.'],
+[1,'Load the tidyverse packages','library(tidyverse)','Once per session, at the top of the script.'],
+[1,'Install the readxl package','install.packages("readxl")','Once per computer. Note the quotes.'],
+[1,'Show the first 6 rows of df','head(df)',''],
+[1,'Show the structure and column types of df','str(df)',''],
+[1,'Average of x, ignoring missing values','mean(x, na.rm = TRUE)','Without na.rm = TRUE, one NA makes the result NA.'],
+[1,'The whole numbers from 1 to 10','1:10',''],
+[1,'Which values of x are missing?','is.na(x)','Returns TRUE/FALSE for each element.'],
+[1,'Round 3.14159 to 2 decimal places','round(3.14159, 2)',''],
+[1,'How many elements are in x?','length(x)',''],
+[2,'Read data.csv into a data frame called df','df <- read_csv("data.csv")','readr, part of the tidyverse.'],
+[2,'Read the first sheet of sales.xlsx','read_excel("sales.xlsx")','Needs library(readxl).'],
+[2,'Quick look at every column of df','glimpse(df)',''],
+[2,'Keep rows of df where year is after 2000','df |> filter(year > 2000)','filter() picks rows.'],
+[2,'Keep only the name and year columns','df |> select(name, year)','select() picks columns.'],
+[2,'Add a column bmi = weight / height squared','df |> mutate(bmi = weight / height^2)','mutate() adds or changes columns.'],
+[2,'Sort df by price, highest first','df |> arrange(desc(price))',''],
+[2,'Average price across all rows of df','df |> summarise(avg = mean(price, na.rm = TRUE))','summarise() collapses to one row.'],
+[2,'Rewrite f(x, y) using the pipe','x |> f(y)','Read |> as "and then".'],
+[2,'Get the column names of df','names(df)',''],
+[3,'Average price for each category','df |> group_by(category) |> summarise(avg = mean(price))','group_by() then summarise(): one row per group.'],
+[3,'Count the rows for each category','df |> count(category)','Shortcut for group_by() + summarise(n = n()).'],
+[3,'Inside summarise(), count rows in each group','n()',''],
+[3,'Keep rows where country is "FR" or "DE"','df |> filter(country %in% c("FR", "DE"))','%in% checks membership.'],
+[3,'Keep rows where year > 2000 AND price < 50','df |> filter(year > 2000, price < 50)','A comma inside filter() means AND. & works too.'],
+[3,'Keep rows where type is "a" OR score > 90','df |> filter(type == "a" | score > 90)','| means OR. == tests equality; = would be an error.'],
+[3,'New column: "big" if size > 100, otherwise "small"','df |> mutate(label = if_else(size > 100, "big", "small"))',''],
+[3,'Label scores: 90+ "A", 80+ "B", anything else "C"','case_when(score >= 90 ~ "A", score >= 80 ~ "B", .default = "C")','Conditions are checked in order; the first TRUE wins.'],
+[3,'The 3 rows with the highest score','df |> slice_max(score, n = 3)',''],
+[3,'The unique values of city','df |> distinct(city)',''],
+[4,'Scatter plot of height (x) against weight (y)','ggplot(df, aes(x = height, y = weight)) + geom_point()','Layers join with +, not |>.'],
+[4,'Colour the points by group','ggplot(df, aes(x = height, y = weight, colour = group)) + geom_point()','Mappings from data go inside aes().'],
+[4,'Bar chart where bar height is a column you already computed','geom_col()','geom_bar() counts rows instead.'],
+[4,'Distribution of one numeric variable','geom_histogram()',''],
+[4,'A value over time as a line','geom_line()',''],
+[4,'One small panel per region','facet_wrap(~ region)',''],
+[4,'Add a title and axis labels','labs(title = "Sales", x = "Month", y = "Units")',''],
+[4,'Save the last plot as a PNG','ggsave("plot.png")',''],
+[5,'Columns 2020, 2021, 2022 (one per year) into year and value columns','df |> pivot_longer(-country, names_to = "year", values_to = "value")','-country means every column except country.'],
+[5,'Long back to wide: one column per year','df |> pivot_wider(names_from = year, values_from = value)',''],
+[5,'Keep every row of a, add matching columns from b by id','left_join(a, b, join_by(id))',''],
+[5,'Keep only rows with an id in both a and b','inner_join(a, b, join_by(id))',''],
+[5,'Stack two data frames with the same columns','bind_rows(a, b)',''],
+[5,'Rows where name contains "Smith"','df |> filter(str_detect(name, "Smith"))','str_detect() returns TRUE/FALSE.'],
+[5,'Replace every "-" with "_" in x','str_replace_all(x, "-", "_")','str_replace() only changes the first match.'],
+[5,'Make x all lowercase','str_to_lower(x)',''],
+[5,'Glue "id_" in front of the number n','paste0("id_", n)',''],
+[5,'Turn the text "2024-03-15" into a date','ymd("2024-03-15")','lubridate; ymd = year, month, day.'],
+[5,'Make x a factor ordered low, mid, high','factor(x, levels = c("low", "mid", "high"))','Otherwise levels are alphabetical.'],
+[6,'The third element of x','x[3]','R counts from 1, not 0.'],
+[6,'The price column of df as a plain vector','df$price',''],
+[6,'Rows 1 to 5, columns 2 and 3 of df','df[1:5, 2:3]','[rows, columns]'],
+[6,'The element named "a" from list lst, as itself','lst[["a"]]','lst["a"] gives back a smaller list instead.'],
+[6,'The positions where x is greater than 10','which(x > 10)',''],
+[6,'Count how often each value of x appears','table(x)',''],
+[6,'Build a data frame with columns a (1 to 3) and b ("x","y","z")','data.frame(a = 1:3, b = c("x", "y", "z"))',''],
+[7,'A function called double that multiplies its input by 2','double <- function(x) {\n  x * 2\n}','The last value is returned automatically.'],
+[7,'Print the numbers 1 to 5 with a loop','for (i in 1:5) {\n  print(i)\n}',''],
+[7,'Return "pos" if x > 0, otherwise "neg"','if (x > 0) {\n  "pos"\n} else {\n  "neg"\n}','if handles one value; if_else() handles a whole column.'],
+[7,'Apply function f to every element of a list','map(lst, f)','purrr. Always returns a list.'],
+[7,'Mean of every numeric column of df','df |> summarise(across(where(is.numeric), mean))',''],
+[7,'Read every CSV in the data folder into one data frame','list.files("data", full.names = TRUE) |> map(read_csv) |> list_rbind()','']
+].map((c,i)=>({id:'c'+i,w:c[0],q:c[1],a:c[2],n:c[3]}));
+
+const QS=[
+[1,'What does this return?','x <- c(2, 4, NA)\nmean(x)',['NA','3','2','An error'],0,'One missing value makes the mean missing. Use mean(x, na.rm = TRUE) to get 3.'],
+[1,'What does this return?','c(1, "a", TRUE)',['"1" "a" "TRUE"','1 "a" TRUE','An error','1 NA 1'],0,'A vector holds one type, so R converts everything to character.'],
+[1,'What does this return?','seq(0, 10, by = 5)',['0 5 10','0 10','5 10','0 1 2 3 4 5'],0,'seq() counts from 0 to 10 in steps of 5.'],
+[1,'What does this return?','rep(c("a", "b"), times = 2)',['"a" "b" "a" "b"','"a" "a" "b" "b"','"ab" "ab"','"a" "b"'],0,'times repeats the whole vector. each = 2 would give "a" "a" "b" "b".'],
+[1,'What does this return?','x <- 5\nx <- x + 1\nx',['6','5','x + 1','An error'],0,'The second line overwrites x with 5 + 1.'],
+[2,'Which verb keeps only some rows?','',['filter()','select()','arrange()','mutate()'],0,'filter() picks rows; select() picks columns.'],
+[2,'df has 100 rows. How many rows does this return?','df |> mutate(y = x * 2)',['100','1','101','It depends on x'],0,'mutate() adds a column and keeps every row.'],
+[2,'df has 100 rows, no grouping. How many rows does this return?','df |> summarise(m = mean(x))',['1','100','2','0'],0,'Without group_by(), summarise() collapses everything to one row.'],
+[2,'Which line sorts price from lowest to highest?','',['arrange(df, price)','arrange(df, desc(price))','sort(df, price)','filter(df, price)'],0,'arrange() sorts ascending by default; desc() flips it.'],
+[2,'What does this pipe mean?','df |> filter(a > 1) |> select(b)',['Filter df, then keep column b','Keep column b, then filter','Filter b where a > 1 in a new df','An error'],0,'Pipes run left to right: "take df, then filter, then select".'],
+[3,'Which is the same as filter(df, year == 2020 | year == 2021)?','',['filter(df, year %in% c(2020, 2021))','filter(df, year == c(2020, 2021))','filter(df, year = 2020:2021)','filter(df, year > 2020)'],0,'%in% tests membership. == with a vector recycles and silently gives wrong rows.'],
+[3,'Why does this fail?','df |> filter(year = 2020)',['= assigns; tests need ==','year must be quoted','filter() needs a data frame first','2020 must be a string'],0,'Inside filter(), = is read as naming an argument. Use ==.'],
+[3,'What does this return?','sum(c(TRUE, FALSE, TRUE))',['2','TRUE','1','An error'],0,'TRUE counts as 1 and FALSE as 0, so sum() counts the TRUEs.'],
+[3,'x is 12. What does this give?','case_when(\n  x > 10 ~ "high",\n  x > 5 ~ "mid",\n  .default = "low"\n)',['"high"','"mid"','"high" "mid"','"low"'],0,'case_when() stops at the first condition that is TRUE.'],
+[3,'What does count(df, city) return?','',['One row per city with a column n','The number of cities','A vector of counts','df with a new column n on every row'],0,'count() groups and counts; add_count() would keep every row.'],
+[4,'Your bar heights are already in a column called total. Which geom?','',['geom_col()','geom_bar()','geom_histogram()','geom_point()'],0,'geom_col() uses a value you give it; geom_bar() counts rows.'],
+[4,'Points come out pinkish-red with a legend that says "blue". Why?','ggplot(df, aes(x, y, colour = "blue")) +\n  geom_point()',['A fixed colour was put inside aes()','"blue" is not a valid colour','colour must be spelled color','geom_point() ignores colour'],0,'Inside aes() means "map data". Put colour = "blue" in geom_point() instead.'],
+[4,'How are ggplot2 layers joined?','',['+','|>','%>%','&'],0,'ggplot2 predates the pipe, so it uses +.'],
+[4,'You want one small chart per continent. Which function?','',['facet_wrap(~ continent)','group_by(continent)','geom_facet(continent)','split(continent)'],0,'Facets make small multiples.'],
+[5,'Columns are country, 2020, 2021, 2022. Which makes it tidy?','',['pivot_longer()','pivot_wider()','bind_rows()','left_join()'],0,'Years are values, not variables, so they belong in one column.'],
+[5,'a has 1 row with id 7. b has 2 rows with id 7. How many rows does left_join(a, b, join_by(id)) give?','',['2','1','3','An error'],0,'Each match creates a row, so the a row is duplicated. Check row counts after every join.'],
+[5,'What type does str_detect() return?','',['Logical (TRUE/FALSE)','Character','Number of matches','A factor'],0,'That is why it fits inside filter().'],
+[5,'What are the levels of this factor?','factor(c("low", "high", "mid"))',['"high" "low" "mid"','"low" "high" "mid"','"low" "mid" "high"','None until you set them'],0,'Default levels are alphabetical. Set levels = to control the order.'],
+[6,'What does this return?','x <- c(10, 20, 30)\nx[2]',['20','10','30','10 20'],0,'R indexes from 1.'],
+[6,'What does this return?','x <- c(10, 20, 30)\nx[-1]',['20 30','30','10 20','An error'],0,'A negative index drops that position.'],
+[6,'What does this return?','x <- c(10, 20, 30)\nx[x > 15]',['20 30','FALSE TRUE TRUE','2 3','30'],0,'A logical vector inside [ ] keeps the TRUE positions.'],
+[6,'lst <- list(a = 1:3). What is lst["a"]?','',['A list holding a','The vector 1 2 3','The number 1','An error'],0,'Single brackets return a smaller list; lst[["a"]] or lst$a gives 1:3.'],
+[7,'What does this return?','f <- function(x) x + 1\nf(f(1))',['3','2','1','An error'],0,'f(1) is 2, then f(2) is 3.'],
+[7,'After this loop, what is total?','for (i in 1:3) {\n  total <- i\n}',['3','6','1','1 2 3'],0,'total is overwritten each time. Use total <- total + i to add up.'],
+[7,'What type does this return?','map(1:3, \\(x) x * 2)',['A list','A numeric vector','A data frame','A character vector'],0,'map() always returns a list. map_dbl() returns a numeric vector.']
+].map((q,i)=>({id:'q'+i,w:q[0],q:q[1],code:q[2],opts:q[3],ans:q[4],why:q[5]}));
+
+const WHY=[["Core vocabulary first", "A small set of high-frequency items covers most of what learners meet (Nation, 2013)", "64 core functions, unlocked week by week"], ["Worked examples, then fading help", "Novices learn more from studying worked examples than from solving unaided; support should fade as skill grows (van Gog & Sweller)", "Read and run examples, then code puzzles, then a blank script"], ["Predict, Run, Investigate, Modify, Make", "Reading and predicting code before writing it beat usual teaching in a 13-school, 493-student trial (Sentance, Waite & Kallia, 2019)", "Daily input step and predict-the-output quizzes"], ["Parsons code puzzles", "Ordering mixed-up code raised practice performance and efficiency, with the same post-test scores as writing from scratch (Hou, Ericson & Wang, 2023)", "Code puzzles in the Practice tab"], ["Retrieval practice", "Self-testing beats rereading; most classroom studies show medium or large benefits (Agarwal et al., 2021; Karpicke, 2025)", "Type every answer before revealing it; blank-page warm-up and exit ticket"], ["Spaced repetition with FSRS", "Spacing helps in real classrooms (Mawson & Kang, 2025). FSRS, the modern open scheduler, needs fewer reviews than SM-2 for the same retention (Anki docs)", "FSRS-6 scheduler aiming for 90% recall"], ["Successive relearning", "Relearning to a correct answer across several spaced sessions is especially potent (Rawson & Dunlosky, 2022)", "\"Again\" brings a card back in the same session until you get it right"], ["Interleaving, after first mastery", "Mixed practice helps on average (g = 0.42) but varies a lot, and works best once basics are in place (Brunmair & Richter, 2019)", "Days 1 to 4 focus on one topic; day 5 mixes every week so far"], ["AI as tutor, not crutch", "Unrestricted GPT-4 raised practice scores but lowered later exam scores; a hint-giving tutor avoided the harm (Bastani et al., 2025). A carefully designed AI tutor roughly doubled learning gains (Kestin et al., 2025)", "Attempt first; ask AI for a hint or a check, never the full answer"], ["Projects and explaining aloud", "Producing output and explaining it exposes gaps that input alone hides (Swain; self-explanation research)", "Weekly mini-project and the learning log"]];
+const PZ=[{"w": 1, "task": "Average of x, ignoring the missing value, rounded to 1 decimal", "lines": ["x <- c(4, 8, NA)", "m <- mean(x, na.rm = TRUE)", "round(m, 1)"], "note": ""}, {"w": 2, "task": "Add revenue, then keep orders with revenue over 100", "lines": ["sales |>", "  mutate(revenue = price * units) |>", "  filter(revenue > 100)"], "note": "filter() can only use revenue after mutate() has made it."}, {"w": 3, "task": "Average price per category, highest first", "lines": ["df |>", "  group_by(category) |>", "  summarise(avg = mean(price)) |>", "  arrange(desc(avg))"], "note": ""}, {"w": 3, "task": "Grade scores and count each grade", "lines": ["df |>", "  mutate(grade = case_when(", "    score >= 90 ~ \"A\",", "    score >= 80 ~ \"B\",", "    .default = \"C\"", "  )) |>", "  count(grade)"], "note": "case_when() stops at the first TRUE, so 90 must come before 80."}, {"w": 4, "task": "Scatter plot with a title", "lines": ["ggplot(df, aes(x = height, y = weight)) +", "  geom_point() +", "  labs(title = \"Height vs weight\")"], "note": ""}, {"w": 5, "task": "Orders per country, most first", "lines": ["orders |>", "  left_join(customers, join_by(customer_id)) |>", "  count(country) |>", "  arrange(desc(n))"], "note": ""}, {"w": 6, "task": "How many values of x are above 10?", "lines": ["x <- c(5, 12, 18, 3)", "big <- x[x > 10]", "length(big)"], "note": ""}, {"w": 7, "task": "Write and use a function", "lines": ["double_it <- function(x) {", "  x * 2", "}", "double_it(4)"], "note": ""}, {"w": 7, "task": "Add up 1 to 5 with a loop", "lines": ["total <- 0", "for (i in 1:5) {", "  total <- total + i", "}", "print(total)"], "note": ""}];
+const UIX={"steps": [["Learn new code", 10], ["Flashcards", 10], ["Read and try", 15], ["Practice and apply", 15], ["Exit ticket", 10]], "stepDesc": {"normal": ["Meet today's new code: what it means, its parts and an example. Run the example in RStudio, then recall it once from memory.", "Lock in today's new code and review older cards. Type each answer before you look.", "Read the next part of this week's reading ({read}). For each example: predict what it does, run it, explain it, change one thing.", "Use today's code on your own data. Stuck for 5 minutes? Try a code puzzle, or ask for a hint, never the full answer.", "Close everything. Write 3 lines of today's code from memory, then note in the log what you learned and one thing that confused you."], "review": ["Review day, so no new code. Skim this week's word list and run two examples again.", null, "Do a 10-question mixed practice set covering every week so far.", "Redo every miss from a blank script, then solve two code puzzles.", null], "project": ["Project day, so no new code. Look up anything you need in the word list.", null, "Plan your mini-project: {proj}", "Build it from a blank script. Look things up when stuck, then rewrite it from memory.", null]}};
+const LEARN={"x <- 42": {"say": "\"x gets 42.\"", "parts": [["x", "the name you choose"], ["<-", "assignment arrow: store the value on the right in the name on the left"], ["42", "the value"]], "text": "x <- 42\nx\n#> [1] 42\nx * 2\n#> [1] 84", "img": null, "kind": "run"}, "c(3, 7, 10)": {"say": "\"Combine 3, 7 and 10 into one vector.\"", "parts": [["c()", "combine: makes a vector, R's basic list of values"], ["3, 7, 10", "the values, separated by commas"]], "text": "v <- c(3, 7, 10)\nv\n#> [1]  3  7 10\nv + 1\n#> [1]  4  8 11", "img": null, "kind": "run"}, "?mean": {"say": "\"Help on mean.\"", "parts": [["?", "opens the help page"], ["mean", "the function you want help with"]], "text": "?mean\n# The help page opens in RStudio's Help pane.\n# Scroll to the bottom for examples you can run.", "img": null, "kind": "none"}, "library(tidyverse)": {"say": "\"Load the tidyverse.\"", "parts": [["library()", "switches a package on for this session"], ["tidyverse", "a bundle: dplyr, ggplot2, readr, tidyr, stringr and more"]], "text": "library(tidyverse)\n# Run once at the top of every script.\n# Without it: could not find function \"filter\"", "img": null, "kind": "none"}, "install.packages(\"readxl\")": {"say": "\"Install the readxl package.\"", "parts": [["install.packages()", "downloads a package to your computer"], ["\"readxl\"", "the package name, in quotes"]], "text": "install.packages(\"readxl\")\n# Once per computer. Then each session:\nlibrary(readxl)", "img": null, "kind": "none"}, "head(df)": {"say": "\"The head of df.\"", "parts": [["head()", "the first rows (6 by default)"], ["df", "your data frame"]], "text": "head(df, 3)\n#> # A tibble: 3 × 5\n#>   name   year price category score\n#>   <chr> <dbl> <dbl> <chr>    <dbl>\n#> 1 Ana    1998    12 a           91\n#> 2 Bo     2003    30 b           78\n#> 3 Cy     2010     8 a           85", "img": null, "kind": "run"}, "str(df)": {"say": "\"The structure of df.\"", "parts": [["str()", "shows each column's type and first values"]], "text": "str(people)\n#> tibble [4 × 4] (S3: tbl_df/tbl/data.frame)\n#>  $ name  : chr [1:4] \"Ana\" \"Bo\" \"Cy\" \"Di\"\n#>  $ height: num [1:4] 1.65 1.8 1.72 1.58\n#>  $ weight: num [1:4] 60 85 70 52\n#>  $ group : chr [1:4] \"x\" \"y\" \"x\" \"y\"", "img": null, "kind": "run"}, "mean(x, na.rm = TRUE)": {"say": "\"The mean of x, removing missing values.\"", "parts": [["mean()", "average"], ["na.rm = TRUE", "NA remove: skip missing values"]], "text": "x\n#> [1]  4  8 15 NA 23\nmean(x)\n#> [1] NA\nmean(x, na.rm = TRUE)\n#> [1] 12.5", "img": null, "kind": "run"}, "1:10": {"say": "\"One to ten.\"", "parts": [[":", "every whole number from the left to the right"]], "text": "1:10\n#>  [1]  1  2  3  4  5  6  7  8  9 10\n5:1\n#> [1] 5 4 3 2 1", "img": null, "kind": "run"}, "is.na(x)": {"say": "\"Is each value of x missing?\"", "parts": [["is.na()", "TRUE where a value is missing (NA)"]], "text": "x\n#> [1]  4  8 15 NA 23\nis.na(x)\n#> [1] FALSE FALSE FALSE  TRUE FALSE\nsum(is.na(x))\n#> [1] 1", "img": null, "kind": "run"}, "round(3.14159, 2)": {"say": "\"Round 3.14159 to 2 decimal places.\"", "parts": [["round()", "rounds a number"], ["2", "how many decimals to keep"]], "text": "round(3.14159, 2)\n#> [1] 3.14\nround(3.14159)\n#> [1] 3", "img": null, "kind": "run"}, "length(x)": {"say": "\"The length of x.\"", "parts": [["length()", "how many elements a vector has"]], "text": "length(x)\n#> [1] 5\nlength(1:10)\n#> [1] 10", "img": null, "kind": "run"}, "df <- read_csv(\"data.csv\")": {"say": "\"df gets the contents of data.csv.\"", "parts": [["read_csv()", "reads a CSV file into a data frame (readr)"], ["\"data.csv\"", "file name, in quotes, inside your project folder"]], "text": "# Normally: df <- read_csv(\"data.csv\")\n# Here we read two lines of text instead of a file:\nread_csv(I(\"name,year\\nAna,1998\\nBo,2003\"), show_col_types = FALSE)\n#> # A tibble: 2 × 2\n#>   name   year\n#>   <chr> <dbl>\n#> 1 Ana    1998\n#> 2 Bo     2003", "img": null, "kind": "run"}, "read_excel(\"sales.xlsx\")": {"say": "\"Read the Excel file sales.xlsx.\"", "parts": [["read_excel()", "reads the first sheet of an Excel file (readxl)"], ["sheet =", "add this to pick another sheet"]], "text": "library(readxl)\n# readxl ships with an example file:\nread_excel(readxl_example(\"datasets.xlsx\"), n_max = 3)\n#> # A tibble: 3 × 5\n#>   Sepal.Length Sepal.Width Petal.Length Petal.Width Species\n#>          <dbl>       <dbl>        <dbl>       <dbl> <chr>  \n#> 1          5.1         3.5          1.4         0.2 setosa \n#> 2          4.9         3            1.4         0.2 setosa \n#> 3          4.7         3.2          1.3         0.2 setosa ", "img": null, "kind": "run"}, "glimpse(df)": {"say": "\"Glimpse df.\"", "parts": [["glimpse()", "one line per column: type and first values (dplyr)"]], "text": "glimpse(df)\n#> Rows: 5\n#> Columns: 5\n#> $ name     <chr> \"Ana\", \"Bo\", \"Cy\", \"Di\", \"Ed\"\n#> $ year     <dbl> 1998, 2003, 2010, 2001, 2015\n#> $ price    <dbl> 12, 30, 8, 22, NA\n#> $ category <chr> \"a\", \"b\", \"a\", \"b\", \"a\"\n#> $ score    <dbl> 91, 78, 85, 62, 95", "img": null, "kind": "run"}, "df |> filter(year > 2000)": {"say": "\"Take df, then keep rows where year is greater than 2000.\"", "parts": [["|>", "the pipe: \"and then\""], ["filter()", "keeps rows that match a condition"], ["year > 2000", "the condition"]], "text": "df |> filter(year > 2000)\n#> # A tibble: 4 × 5\n#>   name   year price category score\n#>   <chr> <dbl> <dbl> <chr>    <dbl>\n#> 1 Bo     2003    30 b           78\n#> 2 Cy     2010     8 a           85\n#> 3 Di     2001    22 b           62\n#> 4 Ed     2015    NA a           95", "img": null, "kind": "run"}, "df |> select(name, year)": {"say": "\"Take df, then select the name and year columns.\"", "parts": [["select()", "keeps the columns you name"]], "text": "df |> select(name, year)\n#> # A tibble: 5 × 2\n#>   name   year\n#>   <chr> <dbl>\n#> 1 Ana    1998\n#> 2 Bo     2003\n#> 3 Cy     2010\n#> 4 Di     2001\n#> 5 Ed     2015", "img": null, "kind": "run"}, "df |> mutate(bmi = weight / height^2)": {"say": "\"Take the data, then make bmi equal to weight over height squared.\"", "parts": [["mutate()", "adds or changes a column"], ["bmi =", "the new column's name"], ["^2", "squared"]], "text": "people |> mutate(bmi = weight / height^2)\n#> # A tibble: 4 × 5\n#>   name  height weight group   bmi\n#>   <chr>  <dbl>  <dbl> <chr> <dbl>\n#> 1 Ana     1.65     60 x      22.0\n#> 2 Bo      1.8      85 y      26.2\n#> 3 Cy      1.72     70 x      23.7\n#> 4 Di      1.58     52 y      20.8", "img": null, "kind": "run"}, "df |> arrange(desc(price))": {"say": "\"Take df, then sort by price, descending.\"", "parts": [["arrange()", "sorts rows, smallest first"], ["desc()", "flips it: largest first"]], "text": "df |> arrange(desc(price))\n#> # A tibble: 5 × 5\n#>   name   year price category score\n#>   <chr> <dbl> <dbl> <chr>    <dbl>\n#> 1 Bo     2003    30 b           78\n#> 2 Di     2001    22 b           62\n#> 3 Ana    1998    12 a           91\n#> 4 Cy     2010     8 a           85\n#> 5 Ed     2015    NA a           95", "img": null, "kind": "run"}, "df |> summarise(avg = mean(price, na.rm = TRUE))": {"say": "\"Take df, then summarise it into avg, the mean price.\"", "parts": [["summarise()", "collapses rows into one summary row"], ["avg =", "name of the summary column"]], "text": "df |> summarise(avg = mean(price, na.rm = TRUE))\n#> # A tibble: 1 × 1\n#>     avg\n#>   <dbl>\n#> 1    18", "img": null, "kind": "run"}, "x |> f(y)": {"say": "\"Take x, and then do f with y.\" Same as f(x, y).", "parts": [["|>", "passes the left side in as the first argument"]], "text": "round(3.14159, 2)\n#> [1] 3.14\n3.14159 |> round(2)\n#> [1] 3.14", "img": null, "kind": "run"}, "names(df)": {"say": "\"The names of df.\"", "parts": [["names()", "the column names, as a character vector"]], "text": "names(df)\n#> [1] \"name\"     \"year\"     \"price\"    \"category\" \"score\"   ", "img": null, "kind": "run"}, "df |> group_by(category) |> summarise(avg = mean(price))": {"say": "\"Take df, group it by category, then summarise the mean price in each group.\"", "parts": [["group_by()", "splits rows into groups"], ["summarise()", "then gives one row per group"]], "text": "df |> group_by(category) |> summarise(avg = mean(price, na.rm = TRUE))\n#> # A tibble: 2 × 2\n#>   category   avg\n#>   <chr>    <dbl>\n#> 1 a           10\n#> 2 b           26", "img": null, "kind": "run"}, "df |> count(category)": {"say": "\"Take df, then count rows in each category.\"", "parts": [["count()", "group and count in one step; the count is in a column called n"]], "text": "df |> count(category)\n#> # A tibble: 2 × 2\n#>   category     n\n#>   <chr>    <int>\n#> 1 a            3\n#> 2 b            2", "img": null, "kind": "run"}, "n()": {"say": "\"The number of rows (in this group).\"", "parts": [["n()", "only works inside summarise(), mutate() or filter()"]], "text": "df |> group_by(category) |> summarise(rows = n())\n#> # A tibble: 2 × 2\n#>   category  rows\n#>   <chr>    <int>\n#> 1 a            3\n#> 2 b            2", "img": null, "kind": "run"}, "df |> filter(country %in% c(\"FR\", \"DE\"))": {"say": "\"Keep rows where country is in the set FR, DE.\"", "parts": [["%in%", "is the value one of these?"]], "text": "b |> filter(country %in% c(\"IT\", \"JP\"))\n#> # A tibble: 2 × 2\n#>      id country\n#>   <dbl> <chr>  \n#> 1     2 IT     \n#> 2     4 JP     ", "img": null, "kind": "run"}, "df |> filter(year > 2000, price < 50)": {"say": "\"Keep rows where year is over 2000 and price is under 50.\"", "parts": [[",", "inside filter(), a comma means AND"], ["&", "also AND"]], "text": "df |> filter(year > 2000, price < 25)\n#> # A tibble: 2 × 5\n#>   name   year price category score\n#>   <chr> <dbl> <dbl> <chr>    <dbl>\n#> 1 Cy     2010     8 a           85\n#> 2 Di     2001    22 b           62", "img": null, "kind": "run"}, "df |> filter(type == \"a\" | score > 90)": {"say": "\"Keep rows where type is a, or score is over 90.\"", "parts": [["==", "is equal to (two equals signs)"], ["|", "OR"]], "text": "df |> filter(category == \"b\" | score > 90)\n#> # A tibble: 4 × 5\n#>   name   year price category score\n#>   <chr> <dbl> <dbl> <chr>    <dbl>\n#> 1 Ana    1998    12 a           91\n#> 2 Bo     2003    30 b           78\n#> 3 Di     2001    22 b           62\n#> 4 Ed     2015    NA a           95", "img": null, "kind": "run"}, "df |> mutate(label = if_else(size > 100, \"big\", \"small\"))": {"say": "\"Make label: if size is over 100, big; otherwise small.\"", "parts": [["if_else(test, yes, no)", "picks one of two values for each row"]], "text": "df |> mutate(label = if_else(price > 20, \"pricey\", \"cheap\")) |> select(name, price, label)\n#> # A tibble: 5 × 3\n#>   name  price label \n#>   <chr> <dbl> <chr> \n#> 1 Ana      12 cheap \n#> 2 Bo       30 pricey\n#> 3 Cy        8 cheap \n#> 4 Di       22 pricey\n#> 5 Ed       NA <NA>  ", "img": null, "kind": "run"}, "case_when(score >= 90 ~ \"A\", score >= 80 ~ \"B\", .default = \"C\")": {"say": "\"When score is 90 or more, A; when 80 or more, B; otherwise C.\"", "parts": [["~", "read as \"then\""], [".default", "the value when nothing else matched"], ["order", "the first TRUE condition wins"]], "text": "df |> mutate(grade = case_when(score >= 90 ~ \"A\", score >= 80 ~ \"B\", .default = \"C\")) |> select(name, score, grade)\n#> # A tibble: 5 × 3\n#>   name  score grade\n#>   <chr> <dbl> <chr>\n#> 1 Ana      91 A    \n#> 2 Bo       78 C    \n#> 3 Cy       85 B    \n#> 4 Di       62 C    \n#> 5 Ed       95 A    ", "img": null, "kind": "run"}, "df |> slice_max(score, n = 3)": {"say": "\"The 3 rows with the highest score.\"", "parts": [["slice_max()", "top rows by a column"], ["n = 3", "how many"]], "text": "df |> slice_max(score, n = 3)\n#> # A tibble: 3 × 5\n#>   name   year price category score\n#>   <chr> <dbl> <dbl> <chr>    <dbl>\n#> 1 Ed     2015    NA a           95\n#> 2 Ana    1998    12 a           91\n#> 3 Cy     2010     8 a           85", "img": null, "kind": "run"}, "df |> distinct(city)": {"say": "\"The distinct values of city.\"", "parts": [["distinct()", "removes duplicate rows of the columns you name"]], "text": "df |> distinct(category)\n#> # A tibble: 2 × 1\n#>   category\n#>   <chr>   \n#> 1 a       \n#> 2 b       ", "img": null, "kind": "run"}, "ggplot(df, aes(x = height, y = weight)) + geom_point()": {"say": "\"Plot people, height across, weight up, as points.\"", "parts": [["ggplot()", "starts a plot with your data"], ["aes()", "aesthetics: which columns go where"], ["+", "adds a layer"], ["geom_point()", "draws points"]], "text": "ggplot(people, aes(x = height, y = weight)) + geom_point()", "img": "data:image/png;base64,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", "kind": "plot"}, "ggplot(df, aes(x = height, y = weight, colour = group)) + geom_point()": {"say": "\"Same plot, coloured by group.\"", "parts": [["colour = group", "inside aes(), so the colour comes from the data"]], "text": "ggplot(people, aes(x = height, y = weight, colour = group)) + geom_point(size = 3)", "img": "data:image/png;base64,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", "kind": "plot"}, "geom_col()": {"say": "\"Columns, using heights you already have.\"", "parts": [["geom_col()", "bar height = a value in your data"], ["geom_bar()", "counts rows instead"]], "text": "ggplot(df, aes(x = name, y = score)) + geom_col()", "img": "data:image/png;base64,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", "kind": "plot"}, "geom_histogram()": {"say": "\"A histogram: how values are spread out.\"", "parts": [["bins =", "how many bars to split the range into"]], "text": "ggplot(df, aes(x = score)) + geom_histogram(bins = 5)", "img": "data:image/png;base64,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", "kind": "plot"}, "geom_line()": {"say": "\"Join the points with a line.\"", "parts": [["geom_line()", "good for change over time"]], "text": "ggplot(sales, aes(x = month, y = units)) + geom_line()", "img": "data:image/png;base64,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", "kind": "plot"}, "facet_wrap(~ region)": {"say": "\"One small panel for each region.\"", "parts": [["~", "read as \"by\""], ["facet_wrap()", "small multiples, wrapped into rows"]], "text": "ggplot(people, aes(x = height, y = weight)) + geom_point() + facet_wrap(~ group)", "img": "data:image/png;base64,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", "kind": "plot"}, "labs(title = \"Sales\", x = \"Month\", y = \"Units\")": {"say": "\"Labels: a title and axis names.\"", "parts": [["labs()", "sets the title, axis labels, legend title"]], "text": "ggplot(sales, aes(x = month, y = units)) + geom_line() + labs(title = \"Sales\", x = \"Month\", y = \"Units\")", "img": "data:image/png;base64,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", "kind": "plot"}, "ggsave(\"plot.png\")": {"say": "\"Save the last plot as plot.png.\"", "parts": [["ggsave()", "saves to your project folder"], ["width =, height =", "optional size in inches"]], "text": "ggplot(sales, aes(month, units)) + geom_line()\nggsave(\"plot.png\", width = 6, height = 4)\n# plot.png now appears in your Files pane", "img": null, "kind": "none"}, "df |> pivot_longer(-country, names_to = \"year\", values_to = \"value\")": {"say": "\"Make it longer: every column except country becomes rows, with the old names in year and the numbers in value.\"", "parts": [["-country", "every column except country"], ["names_to", "where the old column names go"], ["values_to", "where the values go"]], "text": "wide <- tibble(country = c(\"FR\", \"DE\"), `2020` = c(1, 3), `2021` = c(2, 4))\nwide\n#> # A tibble: 2 × 3\n#>   country `2020` `2021`\n#>   <chr>    <dbl>  <dbl>\n#> 1 FR           1      2\n#> 2 DE           3      4\nwide |> pivot_longer(-country, names_to = \"year\", values_to = \"value\")\n#> # A tibble: 4 × 3\n#>   country year  value\n#>   <chr>   <chr> <dbl>\n#> 1 FR      2020      1\n#> 2 FR      2021      2\n#> 3 DE      2020      3\n#> 4 DE      2021      4", "img": null, "kind": "run"}, "df |> pivot_wider(names_from = year, values_from = value)": {"say": "\"Make it wider: one column per year, filled with value.\"", "parts": [["names_from", "the column whose values become new column names"], ["values_from", "the column that fills them"]], "text": "long <- tibble(country = c(\"FR\", \"FR\", \"DE\", \"DE\"), year = c(2020, 2021, 2020, 2021), value = c(1, 2, 3, 4))\nlong |> pivot_wider(names_from = year, values_from = value)\n#> # A tibble: 2 × 3\n#>   country `2020` `2021`\n#>   <chr>    <dbl>  <dbl>\n#> 1 FR           1      2\n#> 2 DE           3      4", "img": null, "kind": "run"}, "left_join(a, b, join_by(id))": {"say": "\"Keep everything in a, and add b's columns where id matches.\"", "parts": [["left_join()", "every row of the left table stays"], ["join_by(id)", "the column to match on"], ["NA", "where b had no match"]], "text": "a\n#> # A tibble: 3 × 2\n#>      id city \n#>   <int> <chr>\n#> 1     1 Oslo \n#> 2     2 Rome \n#> 3     3 Lima \nb\n#> # A tibble: 3 × 2\n#>      id country\n#>   <dbl> <chr>  \n#> 1     2 IT     \n#> 2     3 PE     \n#> 3     4 JP     \nleft_join(a, b, join_by(id))\n#> # A tibble: 3 × 3\n#>      id city  country\n#>   <dbl> <chr> <chr>  \n#> 1     1 Oslo  <NA>   \n#> 2     2 Rome  IT     \n#> 3     3 Lima  PE     ", "img": null, "kind": "run"}, "inner_join(a, b, join_by(id))": {"say": "\"Keep only the ids that are in both a and b.\"", "parts": [["inner_join()", "rows without a match on both sides are dropped"]], "text": "inner_join(a, b, join_by(id))\n#> # A tibble: 2 × 3\n#>      id city  country\n#>   <dbl> <chr> <chr>  \n#> 1     2 Rome  IT     \n#> 2     3 Lima  PE     ", "img": null, "kind": "run"}, "bind_rows(a, b)": {"say": "\"Stack a on top of b.\"", "parts": [["bind_rows()", "matches columns by name; missing ones become NA"]], "text": "bind_rows(a, tibble(id = 9, city = \"Kyiv\"))\n#> # A tibble: 4 × 2\n#>      id city \n#>   <dbl> <chr>\n#> 1     1 Oslo \n#> 2     2 Rome \n#> 3     3 Lima \n#> 4     9 Kyiv ", "img": null, "kind": "run"}, "df |> filter(str_detect(name, \"Smith\"))": {"say": "\"Keep rows where name contains Smith.\"", "parts": [["str_detect()", "TRUE where the text contains a pattern"], ["case", "matching is case-sensitive"]], "text": "nm <- c(\"Ann Smith\", \"Bo Jones\", \"Cy Smithers\")\nstr_detect(nm, \"Smith\")\n#> [1]  TRUE FALSE  TRUE", "img": null, "kind": "run"}, "str_replace_all(x, \"-\", \"_\")": {"say": "\"In x, replace every dash with an underscore.\"", "parts": [["str_replace_all()", "every match"], ["str_replace()", "only the first match"]], "text": "str_replace_all(\"2024-03-15\", \"-\", \"_\")\n#> [1] \"2024_03_15\"\nstr_replace(\"2024-03-15\", \"-\", \"_\")\n#> [1] \"2024_03-15\"", "img": null, "kind": "run"}, "str_to_lower(x)": {"say": "\"x in lower case.\"", "parts": [["str_to_upper()", "the opposite"], ["str_to_title()", "Title Case"]], "text": "str_to_lower(\"HELLO There\")\n#> [1] \"hello there\"\nstr_to_title(\"hello there\")\n#> [1] \"Hello There\"", "img": null, "kind": "run"}, "paste0(\"id_\", n)": {"say": "\"Paste id_ and n together, with no space.\"", "parts": [["paste0()", "joins text with nothing between"], ["paste()", "joins with a space"]], "text": "paste0(\"id_\", 1:3)\n#> [1] \"id_1\" \"id_2\" \"id_3\"\npaste(\"id\", 1:3)\n#> [1] \"id 1\" \"id 2\" \"id 3\"", "img": null, "kind": "run"}, "ymd(\"2024-03-15\")": {"say": "\"Year-month-day: turn this text into a date.\"", "parts": [["ymd()", "lubridate; dmy() and mdy() for other orders"]], "text": "d <- ymd(\"2024-03-15\")\nd\n#> [1] \"2024-03-15\"\nmonth(d)\n#> [1] 3\nd + 30\n#> [1] \"2024-04-14\"", "img": null, "kind": "run"}, "factor(x, levels = c(\"low\", \"mid\", \"high\"))": {"say": "\"Make x a factor with levels in the order low, mid, high.\"", "parts": [["factor()", "a category variable with a fixed set of levels"], ["levels =", "sets their order (otherwise alphabetical)"]], "text": "size <- c(\"mid\", \"low\", \"high\", \"low\")\nsort(factor(size))\n#> [1] high low  low  mid \n#> Levels: high low mid\nsort(factor(size, levels = c(\"low\", \"mid\", \"high\")))\n#> [1] low  low  mid  high\n#> Levels: low mid high", "img": null, "kind": "run"}, "x[3]": {"say": "\"x, element 3.\"", "parts": [["[ ]", "pick elements by position"], ["3", "R counts from 1"]], "text": "x\n#> [1]  4  8 15 NA 23\nx[3]\n#> [1] 15\nx[c(1, 2)]\n#> [1] 4 8", "img": null, "kind": "run"}, "df$price": {"say": "\"df's price column.\"", "parts": [["$", "one column, as a plain vector"]], "text": "df$price\n#> [1] 12 30  8 22 NA\nmax(df$score)\n#> [1] 95", "img": null, "kind": "run"}, "df[1:5, 2:3]": {"say": "\"df, rows 1 to 5, columns 2 to 3.\"", "parts": [["[rows, columns]", "leave one side empty to keep all"]], "text": "df[1:2, 2:3]\n#> # A tibble: 2 × 2\n#>    year price\n#>   <dbl> <dbl>\n#> 1  1998    12\n#> 2  2003    30\ndf[1, ]\n#> # A tibble: 1 × 5\n#>   name   year price category score\n#>   <chr> <dbl> <dbl> <chr>    <dbl>\n#> 1 Ana    1998    12 a           91", "img": null, "kind": "run"}, "lst[[\"a\"]]": {"say": "\"From lst, the element called a, itself.\"", "parts": [["[[ ]]", "takes the item out"], ["[ ]", "gives back a smaller list"]], "text": "lst <- list(a = 1:3, b = \"hi\")\nlst[[\"a\"]]\n#> [1] 1 2 3\nlst[\"a\"]\n#> $a\n#> [1] 1 2 3\n#> ", "img": null, "kind": "run"}, "which(x > 10)": {"say": "\"Which positions of x are over 10?\"", "parts": [["which()", "the positions where a test is TRUE"]], "text": "x\n#> [1]  4  8 15 NA 23\nwhich(x > 10)\n#> [1] 3 5", "img": null, "kind": "run"}, "table(x)": {"say": "\"A table of how often each value appears.\"", "parts": [["table()", "counts each distinct value"]], "text": "table(df$category)\n#> \n#> a b \n#> 3 2 ", "img": null, "kind": "run"}, "data.frame(a = 1:3, b = c(\"x\", \"y\", \"z\"))": {"say": "\"A data frame with columns a and b.\"", "parts": [["data.frame()", "base R's table; tibble() is the tidyverse version"]], "text": "data.frame(a = 1:3, b = c(\"x\", \"y\", \"z\"))\n#>   a b\n#> 1 1 x\n#> 2 2 y\n#> 3 3 z", "img": null, "kind": "run"}, "double <- function(x) {\n  x * 2\n}": {"say": "\"double gets a function of x that returns x times 2.\"", "parts": [["function(x)", "makes a function with an input called x"], ["{ }", "the body"], ["last line", "is returned automatically"]], "text": "double <- function(x) {\n  x * 2\n}\ndouble(21)\n#> [1] 42\ndouble(1:3)\n#> [1] 2 4 6", "img": null, "kind": "run"}, "for (i in 1:5) {\n  print(i)\n}": {"say": "\"For each i from 1 to 5, print i.\"", "parts": [["for (i in ...)", "repeat once for each value"], ["i", "changes each time round"]], "text": "for (i in 1:3) {\n  print(i * 10)\n}\n#> [1] 10\n#> [1] 20\n#> [1] 30", "img": null, "kind": "run"}, "if (x > 0) {\n  \"pos\"\n} else {\n  \"neg\"\n}": {"say": "\"If x is over 0, pos; otherwise neg.\"", "parts": [["if", "checks ONE TRUE/FALSE value"], ["if_else()", "use this for a whole column instead"]], "text": "n <- -4\nif (n > 0) {\n  \"pos\"\n} else {\n  \"neg\"\n}\n#> [1] \"neg\"", "img": null, "kind": "run"}, "map(lst, f)": {"say": "\"Map f over every element of lst.\"", "parts": [["map()", "purrr: applies a function to each element, returns a list"], ["map_dbl()", "returns numbers instead"]], "text": "map(list(1:3, 4:6), sum)\n#> [[1]]\n#> [1] 6\n#> \n#> [[2]]\n#> [1] 15\n#> \nmap_dbl(list(1:3, 4:6), sum)\n#> [1]  6 15", "img": null, "kind": "run"}, "df |> summarise(across(where(is.numeric), mean))": {"say": "\"Summarise across every numeric column with mean.\"", "parts": [["across()", "apply to several columns"], ["where(is.numeric)", "picks the number columns"]], "text": "people |> summarise(across(where(is.numeric), mean))\n#> # A tibble: 1 × 2\n#>   height weight\n#>    <dbl>  <dbl>\n#> 1   1.69   66.8", "img": null, "kind": "run"}, "list.files(\"data\", full.names = TRUE) |> map(read_csv) |> list_rbind()": {"say": "\"List the files in data, read each one, then stack them into one table.\"", "parts": [["list.files()", "file names in a folder"], ["map(read_csv)", "read each"], ["list_rbind()", "stack a list of tables"]], "text": "tables <- list(tibble(id = 1, v = \"a\"), tibble(id = 2, v = \"b\"))\ntables |> list_rbind()\n#> # A tibble: 2 × 2\n#>      id v    \n#>   <dbl> <chr>\n#> 1     1 a    \n#> 2     2 b    ", "img": null, "kind": "run"}};
+const SETUPCODE="library(tidyverse)\n\ndf <- tibble(\n  name     = c(\"Ana\", \"Bo\", \"Cy\", \"Di\", \"Ed\"),\n  year     = c(1998, 2003, 2010, 2001, 2015),\n  price    = c(12, 30, 8, 22, NA),\n  category = c(\"a\", \"b\", \"a\", \"b\", \"a\"),\n  score    = c(91, 78, 85, 62, 95)\n)\npeople <- tibble(\n  name   = c(\"Ana\", \"Bo\", \"Cy\", \"Di\"),\n  height = c(1.65, 1.80, 1.72, 1.58),\n  weight = c(60, 85, 70, 52),\n  group  = c(\"x\", \"y\", \"x\", \"y\")\n)\nsales <- tibble(month = 1:6, units = c(5, 8, 6, 11, 14, 13))\na <- tibble(id = 1:3, city = c(\"Oslo\", \"Rome\", \"Lima\"))\nb <- tibble(id = c(2, 3, 4), country = c(\"IT\", \"PE\", \"JP\"))\nx <- c(4, 8, 15, NA, 23)";
+const HUBCOURSES=[];
+const EXERR=['could not find function "filter"','Forgot library(tidyverse) at the top of the script.'];
+const UIX0=(typeof UIX!=='undefined'&&UIX)||{};
+const STEPS=UIX0.steps||[['Flashcard review',10],['Blank-page warm-up',5],['New input: predict, run, modify',15],['Guided output',20],['Exit ticket',5],['Explain it',5]];
+const UI=Object.assign({pIntroQuiz:'Up to ten questions shuffled across every week you\'ve reached. Predict before you look: mixing topics feels harder, and that\'s why it sticks.',pIntroPz:'Put the mixed-up lines in order. Puzzles are the step between reading code and writing it from scratch.',pzSolved:'Solved. Now close this and write it from a blank script.',quizMiss:'For each miss: open a blank script and write code that proves the right answer. That turns a wrong guess into a memory.',errEmpty:'No errors logged yet.',cardLabel:'Type your answer first (recall, don\'t recognise)',cardPh:'Write the code from memory',pzEarly:'Puzzles start in week {w}. Tick “Include cards from later weeks” on the Flashcards tab to try them early.'},UIX0);
+const MODE=(typeof CMODE!=='undefined'&&CMODE)||'code',LANG=(typeof CLANG!=='undefined'&&CLANG)||'en';
+const HUBC=(typeof HUBCOURSES!=='undefined'&&HUBCOURSES)||[];
+const IV=[0,1,3,7,14,30,60];
+/* FSRS-6 with default parameters (open-spaced-repetition), desired retention 0.9 */
+const FW=[0.212,1.2931,2.3065,8.2956,6.4133,0.8334,3.0194,0.001,1.8722,0.1666,0.796,1.4835,0.0614,0.2629,1.6483,0.6014,1.8729,0.5425,0.0912,0.0658,0.1542];
+const DR=0.9,DECAY=-FW[20],FACTOR=Math.pow(0.9,1/DECAY)-1;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const retr=(t,s)=>Math.pow(1+FACTOR*t/s,DECAY);
+const ivlOf=s=>clamp(Math.round(s/FACTOR*(Math.pow(DR,1/DECAY)-1)),1,365);
+const D0=g=>clamp(FW[4]-Math.exp(FW[5]*(g-1))+1,1,10);
+const nextD=(d,g)=>{const d2=d+(-FW[6]*(g-3))*(10-d)/9;return clamp(FW[7]*D0(4)+(1-FW[7])*d2,1,10)};
+function migrate(st){if(st&&st.s==null&&st.b!=null){const i=Math.max(1,IV[st.b]||1);st.s=Math.max(IV[st.b]||0.5,0.5);st.d=5;st.last=st.due-i}return st}
+function schedule(st,g,t){
+  st=migrate(st?Object.assign({},st):null);let s,d;
+  if(!st||st.s==null){s=Math.max(FW[g-1],0.1);d=D0(g)}
+  else{const el=t-st.last;
+    if(el<=0){let inc=Math.exp(FW[17]*(g-3+FW[18]))*Math.pow(st.s,-FW[19]);if(g>=3)inc=Math.max(inc,1);s=st.s*inc}
+    else{const r=retr(el,st.s);
+      s=g===1?Math.min(st.s,FW[11]*Math.pow(st.d,-FW[12])*(Math.pow(st.s+1,FW[13])-1)*Math.exp(FW[14]*(1-r)))
+             :st.s*(1+Math.exp(FW[8])*(11-st.d)*Math.pow(st.s,-FW[9])*(Math.exp(FW[10]*(1-r))-1)*(g===2?FW[15]:1)*(g===4?FW[16]:1))}
+    d=nextD(st.d,g)}
+  s=Math.max(s,0.1);
+  return{s,d,last:t,due:g===1?t:t+ivlOf(s),reps:((st&&st.reps)||0)+1,lapses:((st&&st.lapses)||0)+(g===1?1:0)};
+}
+const KEY='learnR.v1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const $=id=>document.getElementById(id);
+const chip=(a,n)=>{let s=a.split('\n')[0].replace(/^(R|Stata):\s*/,'').replace(/^df \|> /,'');const m=s.match(/^[\w.]+\(/);if(m&&n<30)s=m[0]+')';return s.length>n?s.slice(0,n-2)+'…':s};
+
+let S={prog:{},srs:{},newDay:{},sessions:[],errs:[{t:EXERR[0],f:EXERR[1]+' (Example entry: delete it any time.)',d:today()}],logs:[],custom:[],all:false,newMax:8,step:0,stepsDone:[]};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+try{if(window.claude?.hot?.data?.S)S=Object.assign(S,window.claude.hot.data.S)}catch(e){}
+try{window.claude?.hot?.snapshot?.(()=>({S}))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+try{localStorage.setItem('hub.last',KEY)}catch(e){}
+
+const cur=()=>{for(let w=0;w<8;w++)for(let d=0;d<6;d++)if(!S.prog[w+'-'+d])return{w,d};return{w:7,d:5,done:true}};
+const allCards=()=>CARDS.concat(S.custom);
+const unlocked=()=>{const c=cur();return allCards().filter(x=>S.all||x.w<=c.w+1)};
+const dueList=()=>{const t=today();return unlocked().filter(x=>S.srs[x.id]&&S.srs[x.id].due<=t)};
+const newList=()=>unlocked().concat(S.custom.filter(x=>!unlocked().includes(x))).filter(x=>!S.srs[x.id]&&(x.custom||(S.learned&&S.learned[x.id]!=null)));
+
+function header(){
+  const c=cur();
+  $('sWeek').textContent=c.done?'Done!':'Week '+(c.w+1);
+  $('sDay').textContent=c.done?'all 8 weeks':'Day '+(c.d+1)+' of 6';
+  $('sDue').textContent=dueList().length+newList().length;$('sNew').textContent=learnToday().length;
+  const t=today();$('sSess').textContent=S.sessions.filter(d=>d>t-7).length;
+}
+
+function stepInfo(i,c){
+  const wk=WEEKS[c.w],r=wk.read.map(x=>x[0]).join(', ');
+  if(UI.stepDesc){const sd=UI.stepDesc,k=c.d===4?'review':c.d===5?'project':'normal';const t=(sd[k]&&sd[k][i])||sd.normal[i];return t.replace('{read}',r).replace('{proj}',wk.proj)}
+  const D=[
+    'Clear today\'s due cards. Type each answer before revealing it.',
+    'Empty script, no notes: rewrite yesterday\'s key code from memory. Log anything you got wrong.',
+    c.d===4?'Do a 10-question mixed practice set covering every week so far.':c.d===5?'Plan your mini-project: '+wk.proj:'Read the next chunk of this week\'s reading ('+r+'). For each example: predict what it does, run it, explain each line, change one thing, then make your own version.',
+    c.d===4?'Redo every question you missed from a blank script, then mix in last week\'s project code.':c.d===5?'Build it from a blank script. Look things up when stuck, then close the answer and rewrite it.':'Use today\'s commands on your own dataset. Stuck for 5 minutes? Try a code puzzle, or ask the docs or an AI tutor for a hint, never the full answer. Then close it and rewrite it from memory.',
+    'Close everything. Write 3 lines of code from today with a comment explaining each. Add new cards for anything new.',
+    'Say out loud or write in the log what you learned and one thing that confused you.'];
+  return D[i];
+}
+
+if(S.step>STEPS.length)S.step=STEPS.length;S.stepsDone=(S.stepsDone||[]).filter(i=>i<STEPS.length);let left=S.step<STEPS.length?STEPS[S.step][1]*60:0,timer=null;
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function renderToday(){
+  const c=cur(),wk=WEEKS[c.w];
+  $('tWhere').textContent=c.done?'Course complete':'Week '+(c.w+1)+' · Day '+(c.d+1);
+  $('tTitle').textContent=wk.t;
+  $('tFocus').textContent=c.d===4?'Mixed review day: interleave everything so far.':c.d===5?'Project day: '+wk.proj:'By the end of this week: '+wk.can.charAt(0).toLowerCase()+wk.can.slice(1)+'.';
+  const rd=wk.read[0],vs=SVIEW[dayType(c)];
+  const go=vs.map((v,i)=>v==='today'?(i===2?[rd[1],'Open this week\'s reading',1]:null):['#'+v,VLABEL[v]]);
+  if(dayType(c)==='normal')go[2]=[rd[1],'Open this week\'s reading',1];
+  $('steps').innerHTML=STEPS.map((s,i)=>{
+    const done=S.stepsDone.includes(i),now=i===S.step&&!done,g=go[i];
+    const lk=g?(now?'<br><a class="nowbtn" href="'+esc(g[0])+'"'+(g[2]?' target="_blank" rel="noopener"':'')+'>'+esc(g[1])+'</a>':' <a class="go small" href="'+esc(g[0])+'"'+(g[2]?' target="_blank" rel="noopener"':'')+'>'+esc(g[1])+'</a>'):'';
+    return '<li class="'+(done?'done':now?'now':'')+'"><span class="num">'+(i+1)+'</span><div><div class="t">'+esc(s[0])+'</div><div class="d">'+esc(stepInfo(i,c))+'</div>'+lk+'</div><span class="m">'+s[1]+' min</span></li>'}).join('');
+  $('clock').textContent=fmt(left);
+  const allDone=S.step>=STEPS.length;
+  $('clockLbl').textContent=allDone?'All steps done':STEPS[S.step][0];
+  $('sNum').textContent=allDone?'Today\'s session':'Step '+(S.step+1)+' of '+STEPS.length;
+  $('bFinish2').hidden=!allDone;$('bSkip').hidden=allDone;$('bStart').hidden=allDone;$('clock').hidden=allDone;
+  syncGo();
+  $('bStart').textContent=timer?'Pause':'Start';
+  $('bStart').disabled=S.step>=STEPS.length;
+  $('tVocab').innerHTML=CARDS.filter(x=>x.w===c.w+1).slice(0,14).map(x=>'<code>'+esc(chip(x.a,34))+'</code>').join('')||'<span class="mut small">No new vocabulary this week: it\'s all about using what you know.</span>';
+  renderGrid();
+}
+function renderGrid(){
+  const c=cur();let n=0;
+  $('pgrid').innerHTML=WEEKS.map((wk,w)=>'<div class="prow"><span class="lbl">W'+(w+1)+'<span class="full"> '+esc(wk.t)+'</span></span>'+[0,1,2,3,4,5].map(d=>{const k=w+'-'+d,done=!!S.prog[k];if(done)n++;const isCur=!c.done&&c.w===w&&c.d===d;const lab=d===4?'R':d===5?'P':d+1;return '<button class="cell'+(done?' done':'')+(isCur?' cur':'')+(d>3?' rev':'')+'" data-k="'+k+'" aria-label="Week '+(w+1)+' day '+(d+1)+(done?', done':'')+'" aria-pressed="'+done+'">'+lab+'</button>'}).join('')+'</div>').join('');
+  $('pbar').style.width=(n/48*100).toFixed(1)+'%';
+  $('ptext').textContent=n+' of 48 days done ('+Math.round(n/48*100)+'%). R = mixed review, P = project.';
+}
+function tick(){
+  if(left>0){left--;$('clock').textContent=fmt(left);return}
+  clearInterval(timer);timer=null;$('bStart').textContent='Start';$('clockLbl').textContent=STEPS[S.step][0]+': time is up. Press Done when ready';
+}
+function nextStep(){
+  if(!S.stepsDone.includes(S.step))S.stepsDone.push(S.step);
+  S.step=Math.min(S.step+1,STEPS.length);
+  left=S.step<STEPS.length?STEPS[S.step][1]*60:0;
+  if(S.step>=STEPS.length&&timer){clearInterval(timer);timer=null}
+  save();renderToday();
+}
+$('bStart').onclick=()=>{if(timer){clearInterval(timer);timer=null}else{timer=setInterval(tick,1000);const v=(location.hash||'').slice(1);if(!v||v==='today'||v==='start')location.hash=stepView()}renderToday()};
+$('bSkip').onclick=()=>{nextStep();location.hash=S.step<STEPS.length?stepView():'today'};
+$('bFinish2').onclick=()=>{$('bFinish').click();location.hash='today'};
+$('bReset').onclick=()=>{if(timer){clearInterval(timer);timer=null}S.step=0;S.stepsDone=[];left=STEPS[0][1]*60;save();renderToday()};
+$('bFinish').onclick=()=>{queue=[];set=[];pz=null;const c=cur();if(!c.done)S.prog[c.w+'-'+c.d]=true;const t=today();if(!S.sessions.includes(t))S.sessions.push(t);if(timer){clearInterval(timer);timer=null}S.step=0;S.stepsDone=[];left=STEPS[0][1]*60;save();header();renderToday();renderWeeks()};
+$('pgrid').addEventListener('click',e=>{const b=e.target.closest('.cell');if(!b)return;const k=b.dataset.k;if(S.prog[k])delete S.prog[k];else S.prog[k]=true;save();header();renderToday();renderWeeks()});
+
+/* flashcards */
+let queue=[],card=null,shown=false,focusCard=false;
+function buildQueue(){queue=dueList().concat(newList()).map(x=>x.id)}
+function nextLabel(st,g){if(g===0)return'again today';const t=today(),n=schedule(st,g+1,t).due-t;return n<1?'today':n<31?n+(n===1?' day':' days'):Math.round(n/30)+' mo'}
+function renderCard(){
+  const byId=Object.fromEntries(allCards().map(x=>[x.id,x]));
+  queue=queue.filter(id=>byId[id]);
+  $('cCount').textContent=queue.length+' left today';
+  if(!queue.length){const todo=learnToday().length;$('cardBox').innerHTML='<div class="empty">'+(todo?'<h3>Learn first, then drill</h3><p>You have '+todo+' new piece'+(todo===1?'':'s')+' of code to meet today. Flashcards only show code you have already learned.</p><a class="btn pri" href="#learn">Go to Learn</a>':'<h3>All caught up</h3><p>No cards due right now. Come back tomorrow: the gap is what makes it stick.</p><a class="btn" href="#practice">Try some practice instead</a>')+'</div>';return}
+  card=byId[queue[0]];shown=false;
+  const st=S.srs[card.id],isNew=!st;
+  $('cardBox').innerHTML='<div class="fcard fresh"><div class="row" style="justify-content:space-between"><span class="tag">Week '+card.w+(card.custom?' · yours':'')+'</span><span class="small mut">'+(isNew?'New card':'Review')+'</span></div><div class="q">'+esc(card.q)+'</div><label for="cIn">'+esc(UI.cardLabel)+'</label><textarea id="cIn" class="'+(MODE==='lang'?'langin':'code')+'" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="'+esc(UI.cardPh)+'"></textarea>'+(MODE==='lang'?'<div class="keys" aria-label="Special characters">'+['ä','ö','ü','ß','Ä','Ö','Ü'].map(k=>'<button type="button" class="x key" data-k="'+k+'">'+k+'</button>').join('')+'</div>':'')+'<div class="row" style="margin-top:12px"><button class="pri" id="cShow">Show answer</button><button id="cIdk">I don\'t know yet</button><span class="small mut">Ctrl+Enter</span></div><div id="cAns"></div></div>';
+  const inp=$('cIn');if(focusCard)inp.focus({preventScroll:true});focusCard=false;
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();reveal()}});
+  $('cShow').onclick=reveal;
+  $('cIdk').onclick=()=>{reveal();const a=$('cAns').querySelector('.grades button[data-g="0"]');if(a)a.focus({preventScroll:true});const p=$('cAns').querySelector('.gradehint');if(p)p.textContent='No problem. Read the answer, type it once in RStudio, then press Again: it comes back later today.'};
+}
+function norm(s){if(MODE==='lang')return s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[.,!?¿¡;:"'„“”‘’()]/g,'').replace(/\s+/g,' ').trim();return s.replace(/\s+/g,'').replace(/'/g,'"').replace(/%>%/g,'|>')}
+const canSpeak=MODE==='lang'&&typeof window.speechSynthesis!=='undefined'&&typeof window.SpeechSynthesisUtterance!=='undefined';
+function speak(text,slow){if(!canSpeak)return;try{const u=new SpeechSynthesisUtterance(text.replace(/\s\/\s/g,', '));u.lang=LANG;u.rate=slow?0.65:0.9;const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.toLowerCase().startsWith(LANG.slice(0,2)));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const sayBtns=t=>canSpeak?'<span class="row" style="gap:6px"><button type="button" class="x say" data-say="'+esc(t)+'">Listen</button><button type="button" class="x say" data-say="'+esc(t)+'" data-slow="1">Slowly</button></span>':'';
+document.addEventListener('click',e=>{const b=e.target.closest('.say');if(b){speak(b.dataset.say,!!b.dataset.slow);return}const k=e.target.closest('.key');if(k){const el=$('cIn');if(el){const a=el.selectionStart??el.value.length,z=el.selectionEnd??a;el.setRangeText(k.dataset.k,a,z,'end');el.focus()}}});
+function reveal(){
+  if(shown)return;shown=true;
+  const typed=$('cIn').value.trim(),st=S.srs[card.id];
+  let m='';if(typed){const tn=norm(typed),hit=tn===norm(card.a)||card.a.split(/\n|\s\/\s/).some(l=>norm(l.replace(/^\s*(R|Stata):/,''))===tn&&tn.length>1);m=hit?'<div class="match ok">Exact match. Nice.</div>':'<div class="match badc">Different from the model answer. It may still work: compare closely, then grade yourself honestly.</div>'}
+  $('cShow').disabled=true;if($('cIdk'))$('cIdk').disabled=true;
+  $('cAns').innerHTML='<div class="ans"><div class="ansrow"><pre'+(MODE==='lang'?' class="langans"':'')+'>'+esc(card.a)+'</pre><button class="x copy" data-copy="'+esc(card.a)+'">Copy code</button></div>'+(MODE==='lang'?sayBtns(card.a):'')+(card.n?'<p class="small" style="margin:10px 0 0">'+esc(card.n)+'</p>':'')+'</div>'+m+'<p class="small mut gradehint" style="margin:14px 0 0">How well did you remember it? Be honest: the schedule adapts to you.</p><div class="grades">'+[['Again','Forgot'],['Hard','With effort'],['Good','Got it'],['Easy','Instantly']].map((g,i)=>'<button data-g="'+i+'"'+(i===2?' class="pri"':'')+'>'+g[0]+'<small>'+g[1]+' · '+nextLabel(st,i)+'</small></button>').join('')+'</div>';
+  $('cAns').querySelectorAll('.grades button').forEach(b=>b.onclick=()=>grade(+b.dataset.g));
+  const gb=$('cAns').querySelector('.grades button[data-g="2"]');if(gb)gb.focus({preventScroll:true});
+}
+function grade(g){
+  const t=today();
+  if(!S.srs[card.id])S.newDay[t]=(S.newDay[t]||0)+1;
+  S.srs[card.id]=schedule(S.srs[card.id],g+1,t);save();
+  queue.shift();if(g===0)queue.push(card.id);focusCard=true;
+  renderCard();header();
+}
+$('cAll').checked=!!S.all;
+$('cAll').onchange=e=>{S.all=e.target.checked;save();renderLearn();header()};
+
+$('nAdd').onclick=()=>{const q=$('nQ').value.trim(),a=$('nA').value.trim();if(!q||!a){$('nMsg').textContent='Add both a prompt and an answer.';return}const c=cur();S.custom.push({id:'u'+Date.now(),w:c.w+1,q,a,n:'',custom:true});save();$('nQ').value='';$('nA').value='';$('nMsg').textContent='Added. It will show up as a new card.';buildQueue();renderCard();header()};
+
+/* practice */
+let set=[],qi=0,score=0,answered=false;
+function newSet(){
+  const c=cur(),pool=QS.filter(q=>q.w<=c.w+1);
+  const arr=pool.slice();for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}
+  set=arr.slice(0,10).map(q=>{const o=q.opts.map((t,i)=>({t,r:i===q.ans}));for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return Object.assign({},q,{o})});
+  qi=0;score=0;renderQ();
+}
+function renderQ(){
+  if(qi>=set.length){
+    $('pScore').textContent='';
+    $('qBox').innerHTML='<div class="fcard"><h3>Set complete: '+score+' of '+set.length+'</h3><p class="mut">'+(score===set.length?'Clean sweep. Tomorrow, try it with cards from later weeks.':UI.quizMiss)+'</p><button class="pri" id="pNew">New mixed set</button></div>';
+    $('pNew').onclick=newSet;return}
+  const q=set[qi];answered=false;
+  $('pScore').textContent='Question '+(qi+1)+' of '+set.length+' · '+score+' right';
+  $('qBox').innerHTML='<div class="fcard fresh"><span class="tag">Week '+q.w+'</span><div class="q">'+esc(q.q)+'</div>'+(q.code?'<div class="codebox ansrow"><pre>'+esc(q.code)+'</pre><button class="x copy" data-copy="'+esc(q.code)+'">Copy</button></div>':'')+'<div class="opts">'+q.o.map((o,i)=>'<button data-i="'+i+'">'+esc(o.t)+'</button>').join('')+'</div><div id="qFb"></div></div>';
+  $('qBox').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+}
+function pick(i){
+  if(answered)return;answered=true;
+  const q=set[qi],ok=q.o[i].r;if(ok)score++;
+  $('qBox').querySelectorAll('.opts button').forEach((b,j)=>{b.disabled=true;b.style.opacity=1;if(q.o[j].r)b.classList.add('right');else if(j===i)b.classList.add('wrong')});
+  $('qFb').innerHTML='<div class="ans"><div class="match '+(ok?'ok':'badc')+'" style="margin:0 0 6px">'+(ok?'Right.':'Not quite.')+'</div><p style="margin:0">'+esc(q.why)+'</p></div><div class="row" style="margin-top:14px"><button class="pri" id="qNext">'+(qi+1<set.length?'Next question':'See results')+'</button></div>';
+  $('pScore').textContent='Question '+(qi+1)+' of '+set.length+' · '+score+' right';
+  $('qNext').onclick=()=>{qi++;renderQ()};$('qNext').focus({preventScroll:true});
+}
+
+/* course map */
+function renderWeeks(){
+  const c=cur();
+  $('weeks').innerHTML=WEEKS.map((wk,w)=>{
+    const n=[0,1,2,3,4,5].filter(d=>S.prog[w+'-'+d]).length;
+    const vocab=CARDS.filter(x=>x.w===w+1).map(x=>'<code>'+esc(chip(x.a,24))+'</code>').join('');
+    return '<article id="wk'+(w+1)+'" class="week'+(!c.done&&c.w===w?' cur':'')+'"><div class="wn">'+(w+1)+'</div><div><div class="row" style="justify-content:space-between"><h3>'+esc(wk.t)+'</h3><span class="tag">'+n+' of 6 days</span></div><dl class="kv"><dt>Input</dt><dd>'+wk.read.map(r=>'<a href="'+esc(r[1])+'">'+esc(r[0])+'</a>').join(', ')+'</dd><dt>Output</dt><dd>'+esc(wk.proj)+'</dd><dt>You can now</dt><dd>'+esc(wk.can)+'</dd></dl>'+(vocab?'<div class="chips">'+vocab+'</div>':'')+'</div></article>'}).join('');
+}
+
+/* logs */
+const day=t=>new Date(t*864e5).toLocaleDateString(undefined,{timeZone:'UTC',month:'short',day:'numeric'});
+function renderLogs(){
+  $('eList').innerHTML=S.errs.length?S.errs.slice().reverse().map((e,i)=>'<div class="entry"><div><div class="when">'+day(e.d)+'</div><code>'+esc(e.t)+'</code><div style="margin-top:4px">'+esc(e.f)+'</div></div><button class="x" data-e="'+(S.errs.length-1-i)+'" aria-label="Delete entry">Delete</button></div>').join(''):'<div class="empty">'+esc(UI.errEmpty)+'</div>';
+  $('lList').innerHTML=S.logs.length?S.logs.slice().reverse().map((e,i)=>'<div class="entry"><div><div class="when">'+day(e.d)+'</div><div>'+esc(e.t)+'</div></div><button class="x" data-l="'+(S.logs.length-1-i)+'" aria-label="Delete entry">Delete</button></div>').join(''):'<div class="empty">Your first entry goes here after today\'s session.</div>';
+}
+$('eAdd').onclick=()=>{const t=$('eMsg').value.trim(),f=$('eFix').value.trim();if(!t&&!f)return;S.errs.push({t,f,d:today()});$('eMsg').value='';$('eFix').value='';save();renderLogs()};
+$('lAdd').onclick=()=>{const t=$('lTxt').value.trim();if(!t)return;S.logs.push({t,d:today()});$('lTxt').value='';save();renderLogs()};
+document.addEventListener('click',e=>{const b=e.target.closest('.x');if(!b)return;let arr=null,i=null;if(b.dataset.e!=null){arr=S.errs;i=+b.dataset.e}else if(b.dataset.l!=null){arr=S.logs;i=+b.dataset.l}if(!arr)return;const it=arr.splice(i,1)[0];save();renderLogs();showUndo('Entry deleted.',()=>{arr.splice(i,0,it);save();renderLogs()})});
+$('lCopy').onclick=async()=>{const txt='ERROR LOG\n'+S.errs.map(e=>day(e.d)+' | '+e.t+' | '+e.f).join('\n')+'\n\nLEARNING LOG\n'+S.logs.map(e=>day(e.d)+' | '+e.t).join('\n');try{await navigator.clipboard.writeText(txt);$('lMsg').textContent='Copied.'}catch(err){$('lMsg').textContent='Copy was blocked here. Select the entries and copy them by hand.'}};
+
+$('why').innerHTML=WHY.map(r=>'<tr><td data-l="Principle">'+esc(r[0])+'</td><td data-l="What research says">'+esc(r[1])+'</td><td data-l="Where it lives here">'+esc(r[2])+'</td></tr>').join('');
+
+/* routing */
+/* Parsons code puzzles */
+let pz=null,pzOrder=[];
+function newPuzzle(){
+  const c=cur(),pool=PZ.filter(p=>p.w<=c.w+1||S.all);
+  if(!pool.length){$('pzBox').innerHTML='<div class="empty">'+esc(UI.pzEarly.replace('{w}',Math.min(...PZ.map(p=>p.w))))+'</div>';return}
+  let next=pool[Math.floor(Math.random()*pool.length)];
+  if(pz&&pool.length>1)while(next===pz)next=pool[Math.floor(Math.random()*pool.length)];
+  pz=next;pzOrder=pz.lines.map((_,i)=>i);
+  do{for(let i=pzOrder.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pzOrder[i],pzOrder[j]]=[pzOrder[j],pzOrder[i]]}}while(pzOrder.every((v,i)=>v===i));
+  renderPuzzle(false,true);
+}
+function renderPuzzle(checked,fresh){
+  const ok=pzOrder.every((v,i)=>v===i);
+  $('pzBox').innerHTML='<div class="fcard'+(fresh?' fresh':'')+'"><span class="tag">Week '+pz.w+'</span><div class="q">'+esc(pz.task)+'</div><ol class="pz">'+pzOrder.map((v,i)=>'<li class="'+(checked?(v===i?'right':'wrong'):'')+'"><pre>'+esc(pz.lines[v])+'</pre><span class="row" style="gap:4px;flex-wrap:nowrap"><button class="x" data-up="'+i+'" aria-label="Move line up"'+(i===0?' disabled':'')+'>Up</button><button class="x" data-dn="'+i+'" aria-label="Move line down"'+(i===pzOrder.length-1?' disabled':'')+'>Down</button></span></li>').join('')+'</ol>'+(checked?'<div class="match '+(ok?'ok':'badc')+'">'+(ok?UI.pzSolved:'Green lines are in the right place. Keep going.')+'</div>':'')+(checked&&ok&&pz.note?'<p class="small" style="margin:6px 0 0">'+esc(pz.note)+'</p>':'')+(checked&&ok?'<div style="margin-top:8px"><button class="x copy" data-copy="'+esc(pz.lines.join('\n'))+'">Copy the code to try it</button></div>':'')+(checked&&ok&&MODE==='lang'?'<div style="margin-top:8px">'+sayBtns(pz.lines.join(' '))+'</div>':'')+'<div class="row" style="margin-top:14px"><button class="pri" id="pzCheck">Check order</button><button id="pzShow">Show solution</button><button id="pzNext">New puzzle</button></div></div>';
+  $('pzBox').querySelectorAll('[data-up],[data-dn]').forEach(b=>b.onclick=()=>{const up=b.dataset.up!=null,i=+(up?b.dataset.up:b.dataset.dn),j=up?i-1:i+1;[pzOrder[i],pzOrder[j]]=[pzOrder[j],pzOrder[i]];renderPuzzle(false);const nb=$('pzBox').querySelector('[data-'+(up?'up':'dn')+'="'+j+'"]');if(nb&&!nb.disabled)nb.focus({preventScroll:true})});
+  $('pzCheck').onclick=()=>renderPuzzle(true);
+  $('pzShow').onclick=()=>{pzOrder=pz.lines.map((_,i)=>i);renderPuzzle(true)};
+  $('pzNext').onclick=newPuzzle;
+}
+function practiceMode(m){
+  const q=m==='quiz';$('qBox').hidden=!q;$('pzBox').hidden=q;$('pScore').hidden=!q;
+  $('mQuiz').className=q?'pri':'';$('mPz').className=q?'':'pri';$('mQuiz').setAttribute('aria-selected',q);$('mPz').setAttribute('aria-selected',!q);
+  $('pIntro').textContent=q?UI.pIntroQuiz:UI.pIntroPz;
+  if(!q&&!pz)newPuzzle();
+}
+$('mQuiz').onclick=()=>practiceMode('quiz');$('mPz').onclick=()=>practiceMode('pz');
+
+/* ---------- friendlier standalone additions ---------- */
+const DCOL=['#1f63c6','#4f8be0','#e8452a','#f08a5d','#2f9e6f','#8a63d2'];
+$('dbar').innerHTML=STEPS.map((s,i)=>'<i style="flex:'+s[1]+';background:'+DCOL[i]+'"></i>').join('');
+$('dlist').innerHTML=STEPS.map((s,i)=>'<li><i style="background:'+DCOL[i]+'"></i><span>'+esc(s[0])+'</span><b>'+s[1]+' min</b></li>').join('');
+const SETUP=[
+ ['Install R','The language itself. Choose the download for your computer.','<a href="https://cran.r-project.org/">Download R from CRAN</a>'],
+ ['Install RStudio','The program you will type R code in. (Positron is a newer alternative.)','<a href="https://posit.co/download/rstudio-desktop/">Download RStudio</a>'],
+ ['Install the course packages','Open RStudio, click in the Console pane, paste this and press Enter. It takes a few minutes.','<div class="cmd"><code>install.packages(c("tidyverse", "readxl"))</code><button class="x copy" data-copy=\'install.packages(c("tidyverse", "readxl"))\'>Copy</button></div>'],
+ ['Make a course folder','Create a folder called learn-r. In RStudio: File, New Project, Existing Directory, and pick it. Save one script per day in it.',''],
+ ['Pick a "home" dataset','Something you care about: your spending, sports stats, data from work. You will use it in every weekly project.','']];
+function renderSetup(){S.setup=S.setup||{};$('setup').innerHTML=SETUP.map((x,i)=>'<li class="'+(S.setup[i]?'ok':'')+'"><input type="checkbox" id="su'+i+'" data-su="'+i+'"'+(S.setup[i]?' checked':'')+'><label for="su'+i+'" style="margin:0;font-weight:400"><b>'+(i+1)+'. '+x[0]+'</b><p>'+x[1]+'</p></label>'+(x[2]?'<div style="grid-column:2">'+x[2]+'</div>':'')+'</li>').join('')}
+$('setup').addEventListener('change',e=>{const i=e.target.dataset.su;if(i==null)return;S.setup[i]=e.target.checked;save();renderSetup()});
+renderSetup();
+$('tabsHelp').innerHTML=[['today','Today','Your plan for today and your progress.'],['learn','Learn','Meet new code: meaning, parts and a worked example. Plus the searchable word list.'],['cards','Flashcards','Recall code you have learned. Cards return just before you would forget them.'],['practice','Practice','Guess what code does, and put mixed-up lines in order.'],['course','Plan','The 8 weeks: what to read and each week\'s project.'],['log','Log','Your errors and fixes, and what you learned each day.']].map(t=>'<a href="#'+t[0]+'"><b>'+t[1]+'</b><span>'+t[2]+'</span></a>').join('');
+$('faq').innerHTML=[['I missed a day (or a week). Now what?','Just carry on from where you left off. The plan counts sessions, not dates, and flashcards wait for you. If you were away more than a week, spend one session only on flashcards first.'],['I only have 15 minutes today.','Do Learn and Flashcards (steps 1 and 2). That still counts: press Finish today\'s session.'],['My code gives an error and I\'m stuck.','Read the last line of the error out loud; it usually names the problem. Check the Log for the same error. Try a code puzzle. If you ask an AI, ask for a hint, not the answer.'],['How do I grade a flashcard?','Forgot it: Again. Got it with effort: Hard. Got it: Good. Instantly: Easy. Be honest; the schedule adapts to you.'],['The flashcard says my answer is different, but it works.','That\'s fine. R often has several right answers. If yours runs and does the same thing, grade it Good.'],['Where is my progress saved?','In this browser on this computer only. Use Back up progress in Settings below, and keep the file somewhere safe.']].map(q=>'<details><summary>'+esc(q[0])+'</summary><p>'+esc(q[1])+'</p></details>').join('');
+
+/* copy to clipboard with fallback */
+function copyText(t,btn){const done=()=>{if(btn){const o=btn.textContent;btn.textContent='Copied';setTimeout(()=>btn.textContent=o,1400)}};
+  const fb=()=>{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){if(btn)btn.textContent='Select and copy by hand'}ta.remove()};
+  try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}}
+document.addEventListener('click',e=>{const b=e.target.closest('.copy');if(b){copyText(b.dataset.copy,b)}});
+
+/* text size */
+function applyFs(){const f=S.fs||1;document.querySelectorAll('header,.navbar,main,footer').forEach(el=>el.style.zoom=f);document.querySelectorAll('#fsBtns button').forEach(b=>b.classList.toggle('on',+b.dataset.fs===f))}
+$('fsBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.fs=+b.dataset.fs;save();applyFs()});
+applyFs();
+
+/* backup / restore / erase */
+$('bkSave').onclick=()=>{try{const blob=new Blob([JSON.stringify({app:'fluent-in-r',version:1,saved:new Date().toISOString(),data:S},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fluent-in-r-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();$('bkMsg').textContent='Backup saved to your downloads.'}catch(e){$('bkMsg').textContent='Your browser blocked the download.'}};
+$('bkLoad').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result),d=j.data||j;if(!d||typeof d!=='object'||!('prog' in d)||!('srs' in d))throw 0;Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,d);save();queue=[];set=[];pz=null;header();S.learned=S.learned||{};S.learnX=S.learnX||{};renderToday();renderWeeks();renderLogs();renderSetup();applyFs();renderLearn();$('bkMsg').textContent='Progress restored from '+f.name+'.'}catch(err){$('bkMsg').textContent='That file is not a Fluent in R backup.'}e.target.value=''};r.readAsText(f)};
+let wipeArmed=false;
+$('wipe').onclick=()=>{if(!wipeArmed){wipeArmed=true;$('wipe').textContent='Click again to erase everything';$('wipe').classList.add('coral');$('wipeMsg').textContent='This cannot be undone. Back up first if unsure.';setTimeout(()=>{wipeArmed=false;$('wipe').textContent='Erase all progress';$('wipe').classList.remove('coral');$('wipeMsg').textContent=''},6000);return}
+  try{localStorage.removeItem(KEY)}catch(e){}location.hash='start';location.reload()};
+
+/* undo for deleted log entries */
+const toast=document.createElement('div');toast.className='toast';toast.hidden=true;toast.setAttribute('role','status');document.body.appendChild(toast);
+let undoFn=null,toastT=null;
+function showUndo(msg,fn){undoFn=fn;toast.innerHTML='<span>'+esc(msg)+'</span><button id="undoB">Undo</button>';toast.hidden=false;$('undoB').onclick=()=>{if(undoFn)undoFn();undoFn=null;toast.hidden=true};clearTimeout(toastT);toastT=setTimeout(()=>{toast.hidden=true},7000)}
+
+/* ---------- learn first ---------- */
+const SVIEW={normal:['learn','cards','today','practice','log'],review:['learn','cards','practice','practice','log'],project:['learn','cards','course','today','log']};
+const VLABEL={learn:'Open Learn',cards:'Open flashcards',practice:'Open practice',log:'Open the log',course:'See the project',today:'Back to Today'};
+const dayType=c=>c.d===4?'review':c.d===5?'project':'normal';
+const stepView=()=>{const c=cur();return SVIEW[dayType(c)][Math.min(S.step,STEPS.length-1)]};
+S.learned=S.learned||{};S.learnX=S.learnX||{};
+const LK=c=>LEARN[c.a]||{say:'',parts:[],text:c.a,img:null,kind:'none'};
+function learnTarget(){const c=cur();if(c.done)return CARDS.length;let n=CARDS.filter(x=>x.w<=c.w).length;const wk=CARDS.filter(x=>x.w===c.w+1).length,per=Math.ceil(wk/4);n+=c.d>=4?wk:Math.min(wk,per*(c.d+1));return n}
+function learnToday(){
+  const pool=(S.all?CARDS:unlocked().filter(x=>!x.custom)).filter(x=>S.learned[x.id]==null);
+  const done=CARDS.filter(x=>S.learned[x.id]!=null).length,extra=S.learnX[today()]||0;
+  return pool.slice(0,Math.max(0,learnTarget()-done)+extra);
+}
+let lPhase='study',lCard=null;
+function exHtml(k){const t=k.text||'';return '<pre class="expre">'+t.split('\n').map(l=>l.startsWith('#> ')?'<span class="o">'+esc(l)+'</span>':esc(l)).join('\n')+'</pre>'+(k.img?'<img class="eximg" alt="The plot this code draws" src="'+k.img+'">':'')}
+function partsHtml(k){return k.parts&&k.parts.length?'<table class="parts">'+k.parts.map(p=>'<tr><td>'+esc(p[0])+'</td><td>'+esc(p[1])+'</td></tr>').join('')+'</table>':''}
+function renderLearn(){
+  const list=learnToday(),doneToday=CARDS.filter(x=>S.learned[x.id]===today()).length;
+  const total=doneToday+list.length;
+  $('lDots').innerHTML=Array.from({length:Math.min(total,24)},(_,i)=>'<i class="'+(i<doneToday?'d':i===doneToday?'n':'')+'"></i>').join('');
+  $('lCount').textContent=list.length?list.length+' new today':'';
+  if(!list.length){
+    const ahead=CARDS.some(x=>S.learned[x.id]==null&&(S.all||x.w<=cur().w+1));
+    $('learnBox').innerHTML='<div class="empty"><h3>'+(doneToday?'Done: '+doneToday+' new piece'+(doneToday===1?'':'s')+' of code today':'Nothing new to learn today')+'</h3><p>'+(doneToday?'Now lock them in with flashcards, while they are fresh.':dayType(cur())==='normal'?'You are up to date with this week.':'Review and project days have no new code.')+'</p><div class="row" style="justify-content:center"><a class="btn pri" href="#cards">Go to flashcards</a>'+(ahead?'<button id="lMore">Learn 3 more</button>':'')+'</div></div>';
+    const m=$('lMore');if(m)m.onclick=()=>{S.learnX[today()]=(S.learnX[today()]||0)+3;save();renderLearn();header()};
+    renderWordList();return}
+  if(!lCard||!list.includes(lCard)){lCard=list[0];lPhase='study'}
+  const k=LK(lCard),pos=doneToday+1;
+  let h='<div class="fcard fresh"><div class="row" style="justify-content:space-between"><span class="tag">New · Week '+lCard.w+'</span><span class="small mut">'+pos+' of '+total+' today</span></div><div class="q">'+esc(lCard.q)+'</div>';
+  if(lPhase==='study'){
+    h+='<div class="lcode"><pre>'+esc(lCard.a)+'</pre><button class="x copy" data-copy="'+esc(lCard.a)+'">Copy</button></div>'
+     +(k.say?'<p class="readas"><b>Read it as</b>'+esc(k.say)+'</p>':'')+partsHtml(k)
+     +'<p class="exh">Example'+(k.kind==='run'||k.kind==='plot'?' (real output from R)':'')+'</p>'+exHtml(k)
+     +(lCard.n?'<p class="small" style="margin:12px 0 0">'+esc(lCard.n)+'</p>':'')
+     +'<p class="small mut" style="margin:14px 0 0">Run the example in RStudio (paste the example data first). Then test yourself.</p>'
+     +'<div class="lacts"><button class="pri" id="lTest">I\'ve got it. Test me</button></div>';
+  }else if(lPhase==='test'){
+    h+='<label for="lIn">From memory: type the code</label><textarea id="lIn" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="No peeking"></textarea>'
+     +'<div class="lacts"><button class="pri" id="lCheck">Check</button><button id="lBack">Show me again</button></div>';
+  }else{
+    const typed=lCard._typed||'',tn=norm(typed),hit=typed&&(tn===norm(lCard.a)||lCard.a.split('\n').some(l=>norm(l)===tn&&tn.length>1));
+    h+='<div class="match '+(hit?'ok':'badc')+'">'+(hit?'Spot on.':typed?'Not quite. Compare with the answer:':'Here is the answer:')+'</div>'
+     +(typed?'<pre class="expre" style="margin-top:8px">'+esc(typed)+'</pre>':'')
+     +'<div class="lcode" style="margin-top:10px"><pre>'+esc(lCard.a)+'</pre></div>'
+     +'<p class="small mut" style="margin:0">'+(hit?'It now goes into your flashcards to lock it in.':'No problem: it goes into your flashcards, which will bring it back until it sticks.')+'</p>'
+     +'<div class="lacts"><button class="pri" id="lNext">Next</button>'+(hit?'':'<button id="lAgain">Study it again</button>')+'</div>';
+  }
+  $('learnBox').innerHTML=h+'</div>';
+  const b=id=>$(id);
+  if(b('lTest'))b('lTest').onclick=()=>{lPhase='test';renderLearn();const t=$('lIn');if(t)t.focus({preventScroll:true})};
+  if(b('lIn'))b('lIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('lCheck').click()}});
+  if(b('lCheck'))b('lCheck').onclick=()=>{lCard._typed=$('lIn').value.trim();lPhase='result';renderLearn();const n=$('lNext');if(n)n.focus({preventScroll:true})};
+  if(b('lBack'))b('lBack').onclick=()=>{lPhase='study';renderLearn()};
+  if(b('lAgain'))b('lAgain').onclick=()=>{lPhase='study';renderLearn()};
+  if(b('lNext'))b('lNext').onclick=()=>{S.learned[lCard.id]=today();delete lCard._typed;save();lCard=null;lPhase='study';queue=[];renderLearn();header();renderToday()};
+  renderWordList();
+}
+function renderWordList(){
+  const q=($('wlQ').value||'').toLowerCase(),w=+$('wlW').value||0;
+  const rows=CARDS.filter(c=>(!w||c.w===w)&&(!q||(c.q+' '+c.a+' '+LK(c).say).toLowerCase().includes(q)));
+  $('wl').innerHTML=rows.length?rows.map(c=>{const k=LK(c),lr=S.learned[c.id]!=null,st=S.srs[c.id];
+    return '<details><summary><span><code>'+esc(chip(c.a,60))+'</code><span class="m">'+esc(c.q)+'</span></span><span class="st'+(lr?' lr':'')+'">'+(st?'In flashcards':lr?'Learned':'Week '+c.w)+'</span></summary><div class="body"><div class="lcode"><pre>'+esc(c.a)+'</pre><button class="x copy" data-copy="'+esc(c.a)+'">Copy</button></div>'+(k.say?'<p class="readas"><b>Read it as</b>'+esc(k.say)+'</p>':'')+partsHtml(k)+exHtml(k)+'</div></details>'}).join(''):'<div class="empty">No matches. Try a shorter word.</div>';
+}
+$('wlW').innerHTML='<option value="0">All weeks</option>'+WEEKS.map((x,i)=>'<option value="'+(i+1)+'">Week '+(i+1)+'</option>').join('');
+$('wlQ').addEventListener('input',renderWordList);$('wlW').addEventListener('change',renderWordList);
+$('setupCode').textContent=SETUPCODE;$('setupCopy').dataset.copy=SETUPCODE;
+
+/* ---------- navigation helpers ---------- */
+function syncGo(){const v=(location.hash||'#today').slice(1),sv=S.step<STEPS.length?stepView():null,g=$('sGo');
+  if(sv&&v!==sv&&v!=='today'){g.hidden=false;g.href='#'+sv;g.textContent='Back to this step'}else g.hidden=true}
+$('moreB').onclick=e=>{e.stopPropagation();const m=$('moreM');m.hidden=!m.hidden;$('moreB').setAttribute('aria-expanded',String(!m.hidden))};
+document.addEventListener('click',e=>{const m=$('moreM');if(!m.hidden&&!e.target.closest('#moreM')&&e.target.id!=='moreB'){m.hidden=true;$('moreB').setAttribute('aria-expanded','false')}});
+$('moreM').addEventListener('click',e=>{if(e.target.closest('a')){$('moreM').hidden=true;$('moreB').setAttribute('aria-expanded','false')}});
+
+const VIEWS=['start','today','learn','cards','practice','course','log','why'];
+let lastView=null,wantPz=false;
+document.addEventListener('click',e=>{const a=e.target.closest('a[href="#practice"]');if(a&&/puzzle/i.test(a.textContent))wantPz=true});
+function route(){
+  const def=(Object.keys(S.prog).length||Object.keys(S.srs).length||Object.keys(S.learned||{}).length)?'today':'start';const h=(location.hash||'#'+def).slice(1),v=VIEWS.includes(h)?h:def;
+  if(lastView&&lastView!==v){const nb=$('navbar');if(nb&&window.scrollY>nb.offsetTop)window.scrollTo(0,nb.offsetTop)}
+  lastView=v;
+  VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+  if(v==='cards'){if(!queue.length)buildQueue();renderCard()}
+  if(v==='learn')renderLearn();
+  $('sbar').hidden=(v==='start'||v==='why'||cur().done);
+  $('helpTab').textContent=(Object.keys(S.prog).length||Object.keys(S.srs).length||Object.keys(S.learned).length)?'Help':'Start here';
+  document.querySelectorAll('#moreM a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+  syncGo();
+  if(v==='practice'&&!set.length)newSet();
+  if(v==='practice'&&wantPz){wantPz=false;practiceMode('pz')}
+}
+window.addEventListener('hashchange',route);
+document.querySelectorAll('[data-ui]').forEach(el=>{const t=UIX0[el.dataset.ui];if(typeof t==='string')el.textContent=t});
+$('sw').innerHTML=HUBC.map(c=>'<option value="'+esc(c.file)+'"'+(c.key===KEY?' selected':'')+'>'+esc(c.title)+'</option>').join('')+'<option value="index.html">All courses</option>';
+if(!HUBC.length)$('sw').closest('.sw').hidden=true;
+$('sw').onchange=e=>{location.href=e.target.value};
+$('introP').hidden=true;
+$('introX').onclick=()=>{S.hideIntro=true;save();$('introP').hidden=true};
+$('jumpWk').onclick=()=>{const c=cur(),el=$('wk'+(c.w+1));if(el)el.scrollIntoView({block:'start'})};
+document.addEventListener('keydown',e=>{
+  const tg=e.target,typing=tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'||tg.tagName==='SELECT'||tg.isContentEditable);
+  if(typing||e.ctrlKey||e.metaKey||e.altKey)return;
+  const tabs={t:'today',l:'learn',f:'cards',p:'practice',m:'course',g:'log',h:'start'},k=e.key.toLowerCase();
+  if(tabs[k]){location.hash=tabs[k];e.preventDefault();return}
+  if(location.hash==='#cards'&&shown&&/^[1-4]$/.test(e.key)){grade(+e.key-1);e.preventDefault()}
+});
+
+if(S.step>=STEPS.length)left=0;
+header();renderToday();renderWeeks();renderLogs();buildQueue();route();
+}
+</script>
+</body>
+</html>
